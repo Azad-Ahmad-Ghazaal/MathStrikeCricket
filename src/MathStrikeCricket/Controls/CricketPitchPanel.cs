@@ -12,7 +12,7 @@ public sealed class CricketPitchPanel : Panel
     {
         // Keep the illustration crisp when the window is resized.
         DoubleBuffered = true;
-        BackColor = Color.FromArgb(27, 39, 60);
+        BackColor = Color.FromArgb(245, 248, 250);
         ResizeRedraw = true;
     }
 
@@ -31,8 +31,8 @@ public sealed class CricketPitchPanel : Panel
         if (width < 80 || height < 50) return;
 
         // Draw a simple oval outfield and its boundary.
-        using var fieldBrush = new SolidBrush(Color.FromArgb(24, 91, 70));
-        using var boundaryPen = new Pen(Color.FromArgb(130, 218, 176), 2.2F);
+        using var fieldBrush = new SolidBrush(Color.FromArgb(190, 224, 207));
+        using var boundaryPen = new Pen(Color.FromArgb(70, 140, 108), 2.2F);
         RectangleF field = new(8, 5, width - 16, height - 10);
         graphics.FillEllipse(fieldBrush, field);
         graphics.DrawEllipse(boundaryPen, field);
@@ -42,8 +42,8 @@ public sealed class CricketPitchPanel : Panel
         float pitchHeight = height * 0.48F;
         RectangleF pitch = new((width - pitchWidth) / 2, (height - pitchHeight) / 2,
             pitchWidth, pitchHeight);
-        using var pitchBrush = new SolidBrush(Color.FromArgb(190, 164, 112));
-        using var pitchPen = new Pen(Color.FromArgb(238, 220, 177), 1.5F);
+        using var pitchBrush = new SolidBrush(Color.FromArgb(226, 211, 177));
+        using var pitchPen = new Pen(Color.FromArgb(164, 137, 91), 1.5F);
         graphics.FillRectangle(pitchBrush, pitch);
         graphics.DrawRectangle(pitchPen, pitch.X, pitch.Y, pitch.Width, pitch.Height);
 
