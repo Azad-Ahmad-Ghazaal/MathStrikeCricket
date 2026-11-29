@@ -117,6 +117,16 @@ public sealed class MainForm : Form
             QuestionTimeSeconds = 30
         };
 
+        // Each side selects its own eleven players before the toss begins.
+        using var teamASelection = new PlayerSelectionForm(first);
+        if (teamASelection.ShowDialog(this) != DialogResult.OK) return;
+
+        using var teamBSelection = new PlayerSelectionForm(second);
+        if (teamBSelection.ShowDialog(this) != DialogResult.OK) return;
+
+        _configuration.PlayingXIA = teamASelection.SelectedPlayers.ToList();
+        _configuration.PlayingXIB = teamBSelection.SelectedPlayers.ToList();
+
         _content.Controls.Clear();
         var panel = CreateCard();
         panel.Controls.Add(Heading("THE TOSS", 28, 20));
