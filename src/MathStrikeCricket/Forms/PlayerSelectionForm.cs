@@ -82,10 +82,10 @@ public sealed class PlayerSelectionForm : Form
         _countLabel.TextAlign = ContentAlignment.MiddleCenter;
         _countLabel.ForeColor = Color.FromArgb(30, 116, 165);
 
-        var captainLabel = MakeLabel("Captain", 588, 90);
+        var captainLabel = MakeLabel("Captain", 588, 90, 28);
         _captain.SetBounds(118, 588, 190, 34);
         _captain.DropDownStyle = ComboBoxStyle.DropDownList;
-        var keeperLabel = MakeLabel("Wicketkeeper", 632, 110);
+        var keeperLabel = MakeLabel("Wicketkeeper", 632, 110, 330);
         _keeper.SetBounds(440, 632, 175, 34);
         _keeper.DropDownStyle = ComboBoxStyle.DropDownList;
 
@@ -183,10 +183,10 @@ public sealed class PlayerSelectionForm : Form
     private void UpdateCount() =>
         _countLabel.Text = $"Playing XI: {_players.CheckedItems.Count}/11  |  Batting order: top to bottom";
 
-    private static Label MakeLabel(string text, int top, int width) => new()
+    private static Label MakeLabel(string text, int top, int width, int left) => new()
     {
         Text = text,
-        Left = 28,
+        Left = left,
         Top = top,
         Width = width,
         Height = 34,
