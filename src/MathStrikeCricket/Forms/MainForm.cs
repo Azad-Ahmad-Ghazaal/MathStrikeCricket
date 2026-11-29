@@ -28,6 +28,7 @@ public sealed class MainForm : Form
     private int _correctAnswer;
     private int _secondsLeft;
     private bool _inningsFinished;
+    private string _currentPhaseDescription = "STANDARD OVERS";
     private readonly System.Windows.Forms.Timer _timer = new();
 
     private readonly ComboBox _teamA = new();
@@ -324,7 +325,7 @@ public sealed class MainForm : Form
         var generatedQuestion = _questions.Create(phaseDifficulty);
         string phaseLabel = battingAdvantage ? "BATTING POWERPLAY" :
             bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
-        _status.Text = $"{phaseLabel} • {phaseDifficulty} questions • Solve to play your delivery.";
+        _currentPhaseDescription = $"{phaseLabel} • {phaseDifficulty} questions";
         _correctAnswer = generatedQuestion.Answer;
         _question.Text = generatedQuestion.Text;
         _answer.Clear();
@@ -335,7 +336,7 @@ public sealed class MainForm : Form
         _secondsLeft = _configuration.QuestionTimeSeconds;
         UpdateTimerLabel();
         _timer.Start();
-        _status.Text = "Solve the question before the timer reaches zero.";
+        _status.Text = $"{_currentPhaseDescription} • Solve before the timer ends.";
         _answer.Focus();
     }
 
