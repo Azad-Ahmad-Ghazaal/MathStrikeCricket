@@ -4,8 +4,8 @@ using MathStrikeCricket.Services;
 namespace MathStrikeCricket.Forms;
 
 /// <summary>
-/// Main game window. The first milestone includes team setup, toss, timed questions,
-/// shot selection, and a live innings scoreboard.
+/// Main game window for team setup, toss, two innings, target chase, and match result.
+/// The current milestone keeps match state in this form while scoring rules live in MatchEngine.
 /// </summary>
 public sealed class MainForm : Form
 {
@@ -13,8 +13,20 @@ public sealed class MainForm : Form
     private readonly QuestionGenerator _questions = new();
     private MatchEngine? _match;
     private MatchConfiguration _configuration = new();
+
+    // Match-level state is retained between the first and second innings.
+    private Team? _firstInningsTeam;
+    private Team? _chasingTeam;
+    private Team? _currentBattingTeam;
+    private Team? _currentBowlingTeam;
+    private int _firstInningsRuns;
+    private int _firstInningsWickets;
+    private string _firstInningsOvers = "0.0";
+    private bool _isSecondInnings;
+
     private int _correctAnswer;
     private int _secondsLeft;
+    private bool _inningsFinished;
     private readonly System.Windows.Forms.Timer _timer = new();
 
     private readonly ComboBox _teamA = new();
@@ -25,6 +37,7 @@ public sealed class MainForm : Form
     private readonly Label _question = new();
     private readonly Label _timerLabel = new();
     private readonly Label _score = new();
+    private readonly Label _targetInfo = new();
     private readonly TextBox _answer = new();
     private readonly Button _submit = new();
     private readonly ComboBox _shot = new();
@@ -40,6 +53,7 @@ public sealed class MainForm : Form
         ForeColor = Color.White;
         Font = new Font("Segoe UI", 10F);
 
+        // A single timer is reused for every question and both innings.
         _timer.Interval = 1000;
         _timer.Tick += TimerTick;
 
@@ -67,7 +81,11 @@ public sealed class MainForm : Form
 
     private void ShowSetup()
     {
+        _timer.Stop();
+        _isSecondInnings = false;
+        _inningsFinished = false;
         _content.Controls.Clear();
+
         var panel = CreateCard();
         panel.Controls.Add(Heading("Match Setup", 28, 18));
 
@@ -76,6 +94,7 @@ public sealed class MainForm : Form
         AddField(panel, "Difficulty", _difficulty, 242);
         AddField(panel, "Overs per innings", _overs, 322);
 
+        // Populate the selectors from the local team catalog.
         _teamA.Items.Clear();
         _teamB.Items.Clear();
         foreach (Team team in _teams)
@@ -83,6 +102,7 @@ public sealed class MainForm : Form
             _teamA.Items.Add(team);
             _teamB.Items.Add(team);
         }
+
         _teamA.SelectedIndex = 0;
         _teamB.SelectedIndex = 1;
 
@@ -101,7 +121,9 @@ public sealed class MainForm : Form
 
     private void BeginToss()
     {
-        if (_teamA.SelectedItem is not Team first || _teamB.SelectedItem is not Team second || first == second)
+        if (_teamA.SelectedItem is not Team first ||
+            _teamB.SelectedItem is not Team second ||
+            first == second)
         {
             MessageBox.Show("Please select two different teams.", "Team selection",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -112,12 +134,13 @@ public sealed class MainForm : Form
         {
             TeamA = first,
             TeamB = second,
-            Difficulty = Enum.Parse<DifficultyLevel>(_difficulty.SelectedItem?.ToString() ?? "Medium"),
+            Difficulty = Enum.Parse<DifficultyLevel>(
+                _difficulty.SelectedItem?.ToString() ?? nameof(DifficultyLevel.Medium)),
             OversPerInnings = (int)_overs.Value,
             QuestionTimeSeconds = 30
         };
 
-        // Each side selects its own eleven players before the toss begins.
+        // Each team confirms its own Playing XI before the toss.
         using var teamASelection = new PlayerSelectionForm(first);
         if (teamASelection.ShowDialog(this) != DialogResult.OK) return;
 
@@ -132,72 +155,127 @@ public sealed class MainForm : Form
         panel.Controls.Add(Heading("THE TOSS", 28, 20));
         panel.Controls.Add(Heading($"{first.Name}  vs  {second.Name}", 72, 17));
 
-        var toss = new Random().Next(2) == 0 ? first : second;
-        panel.Controls.Add(Heading($"{toss.Name} won the toss!", 132, 20));
+        // The toss winner chooses whether to bat or bowl first.
+        Team tossWinner = Random.Shared.Next(2) == 0 ? first : second;
+        panel.Controls.Add(Heading($"{tossWinner.Name} won the toss!", 132, 20));
 
         var bat = MakeButton("BAT FIRST", 220, 56);
-        bat.Click += (_, _) => StartInnings(toss, toss == first ? second : first);
+        bat.Click += (_, _) =>
+        {
+            Team opponent = tossWinner == first ? second : first;
+            StartFirstInnings(tossWinner, opponent);
+        };
+
         var bowl = MakeButton("BOWL FIRST", 300, 56);
-        bowl.Click += (_, _) => StartInnings(toss == first ? second : first, toss);
+        bowl.Click += (_, _) =>
+        {
+            Team opponent = tossWinner == first ? second : first;
+            StartFirstInnings(opponent, tossWinner);
+        };
+
         panel.Controls.Add(bat);
         panel.Controls.Add(bowl);
         _content.Controls.Add(panel);
     }
 
+    private void StartFirstInnings(Team batting, Team bowling)
+    {
+        // Reset match-level totals only when a brand-new match starts.
+        _firstInningsTeam = batting;
+        _chasingTeam = bowling;
+        _firstInningsRuns = 0;
+        _firstInningsWickets = 0;
+        _firstInningsOvers = "0.0";
+        _isSecondInnings = false;
+        StartInnings(batting, bowling);
+    }
+
+    private void StartSecondInnings()
+    {
+        if (_firstInningsTeam is null || _chasingTeam is null) return;
+
+        // The second side chases one more run than the first side scored.
+        _isSecondInnings = true;
+        StartInnings(_chasingTeam, _firstInningsTeam);
+    }
+
     private void StartInnings(Team batting, Team bowling)
     {
-        _configuration.QuestionTopic = "Mixed";
+        _timer.Stop();
+        _inningsFinished = false;
+        _currentBattingTeam = batting;
+        _currentBowlingTeam = bowling;
         _match = new MatchEngine(_configuration.OversPerInnings);
-        _content.Controls.Clear();
 
+        // A positive target activates early completion when the chase is successful.
+        if (_isSecondInnings)
+            _match.Target = _firstInningsRuns + 1;
+
+        _content.Controls.Clear();
         var panel = CreateCard();
-        panel.Controls.Add(Heading($"{batting.Name} batting", 18, 22));
+        panel.Controls.Add(Heading(
+            $"{(_isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {batting.Name}",
+            12, 19));
 
         _score.Text = "0/0  |  Overs 0.0  |  RR 0.00";
-        _score.SetBounds(30, 78, 760, 42);
+        _score.SetBounds(30, 70, 760, 42);
         _score.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
         _score.ForeColor = Color.FromArgb(105, 190, 255);
         panel.Controls.Add(_score);
 
-        _question.SetBounds(30, 145, 760, 58);
+        _targetInfo.SetBounds(30, 112, 760, 30);
+        _targetInfo.TextAlign = ContentAlignment.MiddleCenter;
+        _targetInfo.ForeColor = Color.LightSkyBlue;
+        _targetInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _targetInfo.Text = _isSecondInnings
+            ? $"TARGET: {_match.Target}  |  NEED: {_match.RunsRequired} FROM {_match.BallsRemaining} BALLS"
+            : $"First innings • {_configuration.OversPerInnings} overs";
+        panel.Controls.Add(_targetInfo);
+
+        _question.SetBounds(30, 160, 760, 58);
         _question.Font = new Font("Segoe UI", 25F, FontStyle.Bold);
         _question.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_question);
 
-        _timerLabel.SetBounds(30, 208, 760, 30);
+        _timerLabel.SetBounds(30, 220, 760, 30);
         _timerLabel.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_timerLabel);
 
-        _answer.SetBounds(180, 260, 430, 44);
+        _answer.SetBounds(180, 270, 430, 44);
         _answer.Font = new Font("Segoe UI", 16F);
         _answer.PlaceholderText = "Type your answer";
         panel.Controls.Add(_answer);
 
-        _submit.SetBounds(300, 320, 190, 48);
+        _submit.SetBounds(300, 328, 190, 48);
         _submit.Text = "SUBMIT ANSWER";
         StyleButton(_submit);
-        _submit.Click += (_, _) => CheckAnswer();
+        // Detach before attaching so a second innings never submits twice.
+        _submit.Click -= SubmitButtonClick;
+        _submit.Click += SubmitButtonClick;
         panel.Controls.Add(_submit);
 
-        _shot.SetBounds(180, 400, 250, 42);
+        _shot.SetBounds(180, 410, 250, 42);
         _shot.DropDownStyle = ComboBoxStyle.DropDownList;
+        _shot.Items.Clear();
         _shot.Items.AddRange(Enum.GetNames<ShotType>());
         _shot.SelectedIndex = 1;
         panel.Controls.Add(_shot);
 
-        _playShot.SetBounds(450, 400, 160, 42);
+        _playShot.SetBounds(450, 410, 160, 42);
         _playShot.Text = "PLAY SHOT";
         StyleButton(_playShot);
         _playShot.Enabled = false;
-        _playShot.Click += (_, _) => PlayShot();
+        _playShot.Click -= PlayShotButtonClick;
+        _playShot.Click += PlayShotButtonClick;
         panel.Controls.Add(_playShot);
 
-        _status.SetBounds(30, 470, 760, 42);
+        _status.SetBounds(30, 478, 760, 42);
         _status.TextAlign = ContentAlignment.MiddleCenter;
         _status.ForeColor = Color.LightSkyBlue;
         panel.Controls.Add(_status);
 
         _content.Controls.Add(panel);
+        UpdateScore();
         NextQuestion();
     }
 
@@ -224,8 +302,14 @@ public sealed class MainForm : Form
         _answer.Focus();
     }
 
+    private void SubmitButtonClick(object? sender, EventArgs e) => CheckAnswer();
+
+    private void PlayShotButtonClick(object? sender, EventArgs e) => PlayShot();
+
     private void CheckAnswer()
     {
+        if (_match is null || _inningsFinished) return;
+
         if (!int.TryParse(_answer.Text.Trim(), out int entered))
         {
             _status.Text = "Enter a valid whole number.";
@@ -245,7 +329,7 @@ public sealed class MainForm : Form
         else
         {
             _status.Text = $"Incorrect. The answer was {_correctAnswer}. WICKET!";
-            _match?.AddWicket();
+            _match.AddWicket();
             UpdateScore();
             NextQuestion();
         }
@@ -253,9 +337,12 @@ public sealed class MainForm : Form
 
     private void PlayShot()
     {
-        if (_match is null) return;
+        if (_match is null || _inningsFinished || !_playShot.Enabled) return;
 
-        ShotType shot = Enum.Parse<ShotType>(_shot.SelectedItem?.ToString() ?? "Normal");
+        ShotType shot = Enum.Parse<ShotType>(
+            _shot.SelectedItem?.ToString() ?? nameof(ShotType.Normal));
+
+        // Each shot has its own run range to make the choice meaningful.
         int[] possibleRuns = shot switch
         {
             ShotType.Defensive => [0, 1],
@@ -273,12 +360,14 @@ public sealed class MainForm : Form
 
     private void TimerTick(object? sender, EventArgs e)
     {
+        if (_match is null || _inningsFinished) return;
+
         _secondsLeft--;
         UpdateTimerLabel();
         if (_secondsLeft > 0) return;
 
         _timer.Stop();
-        _match?.AddDotBall();
+        _match.AddDotBall();
         _status.Text = "Time is up! Dot ball.";
         UpdateScore();
         NextQuestion();
@@ -290,18 +379,99 @@ public sealed class MainForm : Form
     private void UpdateScore()
     {
         if (_match is null) return;
-        _score.Text = $"{_match.Runs}/{_match.Wickets}  |  Overs {_match.OversText}  |  RR {_match.RunRate}";
+
+        _score.Text =
+            $"{_match.Runs}/{_match.Wickets}  |  Overs {_match.OversText}  |  RR {_match.RunRate}";
+
+        if (_isSecondInnings)
+        {
+            _targetInfo.Text =
+                $"TARGET: {_match.Target}  |  NEED: {_match.RunsRequired} FROM {_match.BallsRemaining} BALLS  |  RRR: {_match.RequiredRunRate}";
+        }
     }
 
     private void FinishInnings()
     {
+        if (_inningsFinished || _match is null) return;
+
+        _inningsFinished = true;
         _timer.Stop();
+
+        if (!_isSecondInnings)
+        {
+            // Save the first innings before creating a fresh engine for the chase.
+            _firstInningsRuns = _match.Runs;
+            _firstInningsWickets = _match.Wickets;
+            _firstInningsOvers = _match.OversText;
+            ShowInningsBreak();
+            return;
+        }
+
+        ShowMatchResult();
+    }
+
+    private void ShowInningsBreak()
+    {
+        if (_firstInningsTeam is null || _chasingTeam is null) return;
+
+        int target = _firstInningsRuns + 1;
         _content.Controls.Clear();
         var panel = CreateCard();
-        panel.Controls.Add(Heading("INNINGS COMPLETE", 40, 24));
-        panel.Controls.Add(Heading($"Final score: {_match?.Runs}/{_match?.Wickets}", 130, 22));
-        panel.Controls.Add(Heading($"Overs: {_match?.OversText}", 185, 17));
-        var again = MakeButton("BACK TO MATCH SETUP", 280, 56);
+        panel.Controls.Add(Heading("INNINGS BREAK", 28, 24));
+        panel.Controls.Add(Heading($"{_firstInningsTeam.Name}: {_firstInningsRuns}/{_firstInningsWickets}", 112, 22));
+        panel.Controls.Add(Heading($"Overs: {_firstInningsOvers}", 165, 16));
+        panel.Controls.Add(Heading($"{_chasingTeam.Name} need {target} runs to win", 225, 20));
+        panel.Controls.Add(Heading($"Target: {target}  •  Overs: {_configuration.OversPerInnings}", 275, 16));
+
+        var chase = MakeButton("START SECOND INNINGS", 360, 56);
+        chase.Click += (_, _) => StartSecondInnings();
+        panel.Controls.Add(chase);
+
+        var cancel = MakeButton("END MATCH / BACK TO SETUP", 435, 48);
+        cancel.Click += (_, _) => ShowSetup();
+        panel.Controls.Add(cancel);
+
+        _content.Controls.Add(panel);
+    }
+
+    private void ShowMatchResult()
+    {
+        if (_firstInningsTeam is null || _chasingTeam is null || _match is null) return;
+
+        string result;
+        string winnerLine;
+
+        if (_match.Runs >= _match.Target)
+        {
+            int wicketsRemaining = Math.Max(0, 10 - _match.Wickets);
+            result = $"{_chasingTeam.Name} won by {wicketsRemaining} wicket(s)!";
+            winnerLine = _chasingTeam.Name;
+        }
+        else if (_match.Runs == _firstInningsRuns)
+        {
+            result = "The match is tied!";
+            winnerLine = "TIE";
+        }
+        else
+        {
+            int runMargin = _firstInningsRuns - _match.Runs;
+            result = $"{_firstInningsTeam.Name} won by {runMargin} run(s)!";
+            winnerLine = _firstInningsTeam.Name;
+        }
+
+        _content.Controls.Clear();
+        var panel = CreateCard();
+        panel.Controls.Add(Heading("MATCH RESULT", 24, 25));
+        panel.Controls.Add(Heading(result, 105, 22));
+        panel.Controls.Add(Heading($"Winner: {winnerLine}", 165, 18));
+        panel.Controls.Add(Heading(
+            $"{_firstInningsTeam.Name}: {_firstInningsRuns}/{_firstInningsWickets} ({_firstInningsOvers})",
+            230, 15));
+        panel.Controls.Add(Heading(
+            $"{_chasingTeam.Name}: {_match.Runs}/{_match.Wickets} ({_match.OversText})",
+            275, 15));
+
+        var again = MakeButton("PLAY ANOTHER MATCH", 370, 56);
         again.Click += (_, _) => ShowSetup();
         panel.Controls.Add(again);
         _content.Controls.Add(panel);
@@ -309,7 +479,7 @@ public sealed class MainForm : Form
 
     private Panel CreateCard()
     {
-        var card = new Panel
+        return new Panel
         {
             Size = new Size(820, 570),
             BackColor = Color.FromArgb(27, 39, 60),
@@ -317,7 +487,6 @@ public sealed class MainForm : Form
             Left = Math.Max(0, (_content.ClientSize.Width - 820) / 2),
             Top = Math.Max(0, (_content.ClientSize.Height - 570) / 2)
         };
-        return card;
     }
 
     private static Label Heading(string text, int top, float size) => new()
@@ -344,15 +513,24 @@ public sealed class MainForm : Form
             ForeColor = Color.White,
             TextAlign = ContentAlignment.MiddleLeft
         });
+
         input.SetBounds(320, top, 390, 38);
         input.Font = new Font("Segoe UI", 12F);
-        if (input is ComboBox combo) combo.DropDownStyle = ComboBoxStyle.DropDownList;
+        if (input is ComboBox combo)
+            combo.DropDownStyle = ComboBoxStyle.DropDownList;
         panel.Controls.Add(input);
     }
 
     private static Button MakeButton(string text, int top, int height)
     {
-        var button = new Button { Text = text, Left = 220, Top = top, Width = 380, Height = height };
+        var button = new Button
+        {
+            Text = text,
+            Left = 220,
+            Top = top,
+            Width = 380,
+            Height = height
+        };
         StyleButton(button);
         return button;
     }
@@ -365,5 +543,13 @@ public sealed class MainForm : Form
         button.ForeColor = Color.White;
         button.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         button.Cursor = Cursors.Hand;
+    }
+
+    /// <summary>Stop the countdown cleanly when the user closes the game window.</summary>
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        _timer.Stop();
+        _timer.Dispose();
+        base.OnFormClosed(e);
     }
 }
