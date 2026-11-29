@@ -72,6 +72,7 @@ public sealed class InningsScorecard
     private readonly List<BowlerFigures> _bowlers = [];
     private int _nextBatterIndex;
     private int _bowlerIndex;
+    private readonly int _maximumBallsPerBowler;
 
     public IReadOnlyList<BatterScore> Batters => _batters.AsReadOnly();
     public IReadOnlyList<BowlerFigures> Bowlers => _bowlers.AsReadOnly();
@@ -79,12 +80,14 @@ public sealed class InningsScorecard
     public BatterScore? NonStriker { get; private set; }
     public BowlerFigures? CurrentBowler => _bowlers.Count == 0 ? null : _bowlers[_bowlerIndex % _bowlers.Count];
 
-    public InningsScorecard(IReadOnlyList<Player> battingOrder, IReadOnlyList<Player> bowlingOrder)
+    public InningsScorecard(IReadOnlyList<Player> battingOrder, IReadOnlyList<Player> bowlingOrder, int oversLimit)
     {
         if (battingOrder.Count != 11 || bowlingOrder.Count != 11)
             throw new ArgumentException("Both teams must provide exactly eleven players.");
 
         _battingOrder = battingOrder.ToList();
+        // Cricket's standard limited-overs cap is one fifth of the innings, rounded up.
+        _maximumBallsPerBowler = Math.Max(6, ((Math.Max(1, oversLimit) + 4) / 5) * 6);
         _bowlers.AddRange(bowlingOrder.Select(player => new BowlerFigures(player)));
         Striker = BringInNextBatter();
         NonStriker = BringInNextBatter();
@@ -101,11 +104,11 @@ public sealed class InningsScorecard
     }
 
     /// <summary>Records a wicket against the striker and brings in the next player.</summary>
-    public void RecordWicket()
+    public void RecordWicket(string dismissal = "bowled")
     {
         if (Striker is null) return;
         Striker.RecordBall(0);
-        Striker.Dismiss();
+        Striker.Dismiss(dismissal);
         CurrentBowler?.RecordDelivery(0, true);
         Striker = BringInNextBatter();
         FinishDelivery();
@@ -135,8 +138,20 @@ public sealed class InningsScorecard
         if (totalBalls > 0 && totalBalls % 6 == 0)
         {
             SwapStrike();
-            _bowlerIndex = (_bowlerIndex + 1) % _bowlers.Count;
+            _bowlerIndex = FindNextAvailableBowler((_bowlerIndex + 1) % _bowlers.Count);
         }
+    }
+
+    /// <summary>Skips bowlers who have already reached their per-innings over limit.</summary>
+    private int FindNextAvailableBowler(int startIndex)
+    {
+        for (int offset = 0; offset < _bowlers.Count; offset++)
+        {
+            int candidate = (startIndex + offset) % _bowlers.Count;
+            if (_bowlers[candidate].LegalBalls < _maximumBallsPerBowler)
+                return candidate;
+        }
+        return startIndex;
     }
 
     private void SwapStrike() => (Striker, NonStriker) = (NonStriker, Striker);
