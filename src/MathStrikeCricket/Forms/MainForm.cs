@@ -25,7 +25,6 @@ public sealed class MainForm : Form
     private int _firstInningsRuns;
     private int _firstInningsWickets;
     private string _firstInningsOvers = "0.0";
-        _firstInningsScorecardText = string.Empty;
     private bool _isSecondInnings;
 
     private int _correctAnswer;
@@ -83,6 +82,7 @@ public sealed class MainForm : Form
 
         _content.Dock = DockStyle.Fill;
         _content.Padding = new Padding(34);
+        _content.AutoScroll = true;
         Controls.Add(_content);
         Controls.Add(header);
     }
@@ -209,6 +209,7 @@ public sealed class MainForm : Form
         _firstInningsRuns = 0;
         _firstInningsWickets = 0;
         _firstInningsOvers = "0.0";
+        _firstInningsScorecardText = string.Empty;
         _isSecondInnings = false;
         StartInnings(batting, bowling);
     }
