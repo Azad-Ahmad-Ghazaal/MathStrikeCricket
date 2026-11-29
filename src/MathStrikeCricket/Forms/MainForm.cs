@@ -50,7 +50,7 @@ public sealed class MainForm : Form
     public MainForm()
     {
         Text = "MathStrike Cricket";
-        MinimumSize = new Size(980, 700);
+        MinimumSize = new Size(1020, 850);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.FromArgb(241, 246, 250);
         ForeColor = Color.FromArgb(35, 49, 66);
@@ -163,6 +163,10 @@ public sealed class MainForm : Form
 
         _configuration.PlayingXIA = teamASelection.SelectedPlayers.ToList();
         _configuration.PlayingXIB = teamBSelection.SelectedPlayers.ToList();
+        _configuration.CaptainA = teamASelection.Captain;
+        _configuration.WicketkeeperA = teamASelection.Wicketkeeper;
+        _configuration.CaptainB = teamBSelection.Captain;
+        _configuration.WicketkeeperB = teamBSelection.Wicketkeeper;
 
         _content.Controls.Clear();
         var panel = CreateCard();
@@ -320,7 +324,7 @@ public sealed class MainForm : Form
         var generatedQuestion = _questions.Create(phaseDifficulty);
         string phaseLabel = battingAdvantage ? "BATTING POWERPLAY" :
             bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
-        _status.Text = $"{phaseLabel} • {phaseDifficulty} questions";
+        _status.Text = $"{phaseLabel} • {phaseDifficulty} questions • Solve to play your delivery.";
         _correctAnswer = generatedQuestion.Answer;
         _question.Text = generatedQuestion.Text;
         _answer.Clear();
