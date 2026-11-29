@@ -199,8 +199,9 @@ public sealed class MainForm : Form
             return;
         }
 
-        (string text, _correctAnswer) = _questions.Create(_configuration.Difficulty);
-        _question.Text = text;
+        var generatedQuestion = _questions.Create(_configuration.Difficulty);
+        _correctAnswer = generatedQuestion.Answer;
+        _question.Text = generatedQuestion.Text;
         _answer.Clear();
         _answer.Enabled = true;
         _submit.Enabled = true;
