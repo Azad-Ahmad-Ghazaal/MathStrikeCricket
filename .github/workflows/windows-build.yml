@@ -1,0 +1,29 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main, development]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Install .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore src/MathStrikeCricket/MathStrikeCricket.csproj
+      - name: Build
+        run: dotnet build src/MathStrikeCricket/MathStrikeCricket.csproj --configuration Release --no-restore
+      - name: Publish Windows x64 executable
+        run: dotnet publish src/MathStrikeCricket/MathStrikeCricket.csproj --configuration Release --runtime win-x64 --self-contained true /p:PublishSingleFile=true
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MathStrikeCricket-Windows-x64
+          path: src/MathStrikeCricket/bin/Release/net8.0-windows/win-x64/publish/
