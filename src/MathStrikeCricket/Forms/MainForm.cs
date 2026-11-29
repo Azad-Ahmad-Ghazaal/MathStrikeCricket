@@ -260,6 +260,28 @@ public sealed class MainForm : Form
             $"{(_isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {batting.Name}",
             12, 19));
 
+        // Let the user leave an active innings and return to match setup at any time.
+        // Confirm first so an accidental click does not discard the current match.
+        var backToSetup = new Button
+        {
+            Text = "BACK TO SETUP",
+            Bounds = new Rectangle(635, 16, 155, 36),
+            Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+        };
+        StyleButton(backToSetup);
+        backToSetup.Click += (_, _) =>
+        {
+            DialogResult choice = MessageBox.Show(
+                "Leave this match and return to setup? Current match progress will be lost.",
+                "Return to match setup",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning);
+
+            if (choice == DialogResult.Yes)
+                ShowSetup();
+        };
+        panel.Controls.Add(backToSetup);
+
         Player? captain = batting == _configuration.TeamA ? _configuration.CaptainA : _configuration.CaptainB;
         Player? wicketkeeper = batting == _configuration.TeamA ? _configuration.WicketkeeperA : _configuration.WicketkeeperB;
         _teamRoles.SetBounds(30, 60, 760, 24);
