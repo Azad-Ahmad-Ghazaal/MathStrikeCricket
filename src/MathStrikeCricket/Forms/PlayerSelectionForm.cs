@@ -116,12 +116,12 @@ public sealed class PlayerSelectionForm : Form
         AcceptButton = confirm;
     }
 
-    private void RefreshPlayers()
+    private void RefreshPlayers(bool selectFirstEleven = true)
     {
         var selected = _players.CheckedItems.Cast<Player>().ToHashSet();
         _players.Items.Clear();
         foreach (Player player in _team.Squad)
-            _players.Items.Add(player, selected.Contains(player) || (selected.Count == 0 && _players.Items.Count < 11));
+            _players.Items.Add(player, selected.Contains(player) || (selectFirstEleven && _players.Items.Count < 11));
     }
 
     private void AddPlayer()
@@ -136,7 +136,7 @@ public sealed class PlayerSelectionForm : Form
             return;
         }
 
-        RefreshPlayers();
+        RefreshPlayers(selectFirstEleven: false);
         UpdateCount();
         RefreshLeadershipChoices();
     }
