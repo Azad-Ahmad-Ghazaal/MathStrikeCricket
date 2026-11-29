@@ -5,7 +5,7 @@ A C# Windows Forms cricket game in which players solve maths questions to unlock
 ## Development
 
 - Branch: `development`
-- Platform: Windows desktop
+- Platform: Windows desktop (x64)
 - Framework: .NET 8 Windows Forms
 - Project: `src/MathStrikeCricket/MathStrikeCricket.csproj`
 
@@ -25,7 +25,7 @@ dotnet run --project src/MathStrikeCricket/MathStrikeCricket.csproj
 dotnet publish src/MathStrikeCricket/MathStrikeCricket.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true
 ```
 
-## Current milestone
+## Finalized single-match scope
 
 - Team selection, toss, and batting/bowling choice
 - Squad player registration with local persistence in the user's AppData folder
@@ -36,10 +36,11 @@ dotnet publish src/MathStrikeCricket/MathStrikeCricket.csproj -c Release -r win-
 - Live striker/non-striker rotation, batting-order progression, bowler rotation, and over-end strike changes
 - Individual batting scorecards (runs, balls, fours, sixes, strike rate) and bowling figures (overs, runs, wickets, economy)
 - First innings, target chase, live score, wickets, overs, run rate, and match result
-- Light interface colours and static cricket equipment/pitch illustration; no character art or animations
+- Light interface colours and static cricket equipment/pitch illustration
+- No character art, no animations, no wides/no-balls, and no tournament mode
 
-## Next development priorities
+## Release verification
 
-More complete cricket extras/rules (wides and no-balls), bowler over-limit enforcement, tournament progression, saved match history, and final gameplay testing on Windows.
+The GitHub Actions Windows x64 workflow restores, builds, and publishes the self-contained application. A successful workflow confirms compilation and publishing; a real match still needs to be launched and played on a Windows PC for end-to-end gameplay verification.
 
 All source files should include explanatory comments.
