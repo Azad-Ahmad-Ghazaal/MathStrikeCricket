@@ -1,3 +1,4 @@
+using MathStrikeCricket.Controls;
 using MathStrikeCricket.Models;
 using MathStrikeCricket.Services;
 
@@ -232,21 +233,26 @@ public sealed class MainForm : Form
             : $"First innings • {_configuration.OversPerInnings} overs";
         panel.Controls.Add(_targetInfo);
 
-        _question.SetBounds(30, 160, 760, 58);
+        // Equipment-only pitch illustration; no player characters are rendered.
+        var pitchVisual = new CricketPitchPanel();
+        pitchVisual.SetBounds(30, 145, 760, 90);
+        panel.Controls.Add(pitchVisual);
+
+        _question.SetBounds(30, 245, 760, 52);
         _question.Font = new Font("Segoe UI", 25F, FontStyle.Bold);
         _question.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_question);
 
-        _timerLabel.SetBounds(30, 220, 760, 30);
+        _timerLabel.SetBounds(30, 300, 760, 28);
         _timerLabel.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_timerLabel);
 
-        _answer.SetBounds(180, 270, 430, 44);
+        _answer.SetBounds(180, 337, 430, 42);
         _answer.Font = new Font("Segoe UI", 16F);
         _answer.PlaceholderText = "Type your answer";
         panel.Controls.Add(_answer);
 
-        _submit.SetBounds(300, 328, 190, 48);
+        _submit.SetBounds(300, 389, 190, 46);
         _submit.Text = "SUBMIT ANSWER";
         StyleButton(_submit);
         // Detach before attaching so a second innings never submits twice.
@@ -254,14 +260,14 @@ public sealed class MainForm : Form
         _submit.Click += SubmitButtonClick;
         panel.Controls.Add(_submit);
 
-        _shot.SetBounds(180, 410, 250, 42);
+        _shot.SetBounds(180, 455, 250, 40);
         _shot.DropDownStyle = ComboBoxStyle.DropDownList;
         _shot.Items.Clear();
         _shot.Items.AddRange(Enum.GetNames<ShotType>());
         _shot.SelectedIndex = 1;
         panel.Controls.Add(_shot);
 
-        _playShot.SetBounds(450, 410, 160, 42);
+        _playShot.SetBounds(450, 455, 160, 40);
         _playShot.Text = "PLAY SHOT";
         StyleButton(_playShot);
         _playShot.Enabled = false;
@@ -269,7 +275,7 @@ public sealed class MainForm : Form
         _playShot.Click += PlayShotButtonClick;
         panel.Controls.Add(_playShot);
 
-        _status.SetBounds(30, 478, 760, 42);
+        _status.SetBounds(30, 510, 760, 42);
         _status.TextAlign = ContentAlignment.MiddleCenter;
         _status.ForeColor = Color.LightSkyBlue;
         panel.Controls.Add(_status);
