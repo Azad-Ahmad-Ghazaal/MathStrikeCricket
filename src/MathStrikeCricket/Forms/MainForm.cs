@@ -238,7 +238,7 @@ public sealed class MainForm : Form
         _score.Text = "0/0  |  Overs 0.0  |  RR 0.00";
         _score.SetBounds(30, 70, 760, 42);
         _score.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-        _score.ForeColor = Color.FromArgb(105, 190, 255);
+        _score.ForeColor = Color.FromArgb(30, 116, 165);
         panel.Controls.Add(_score);
 
         _targetInfo.SetBounds(30, 112, 760, 30);
@@ -294,7 +294,7 @@ public sealed class MainForm : Form
 
         _status.SetBounds(30, 510, 760, 42);
         _status.TextAlign = ContentAlignment.MiddleCenter;
-        _status.ForeColor = Color.LightSkyBlue;
+        _status.ForeColor = Color.FromArgb(35, 112, 145);
         panel.Controls.Add(_status);
 
         _content.Controls.Add(panel);
@@ -540,7 +540,7 @@ public sealed class MainForm : Form
         Width = 760,
         Height = 48,
         Font = new Font("Segoe UI", size, FontStyle.Bold),
-        ForeColor = Color.White,
+        ForeColor = Color.FromArgb(35, 49, 66),
         TextAlign = ContentAlignment.MiddleCenter
     };
 
@@ -553,7 +553,7 @@ public sealed class MainForm : Form
             Top = top,
             Width = 190,
             Height = 36,
-            ForeColor = Color.White,
+            ForeColor = Color.FromArgb(35, 49, 66),
             TextAlign = ContentAlignment.MiddleLeft
         });
 
