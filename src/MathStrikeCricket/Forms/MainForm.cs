@@ -582,7 +582,7 @@ public sealed class MainForm : Form
         {
             Multiline = true,
             ReadOnly = true,
-            ScrollBars = ScrollBars.Vertical,
+            ScrollBars = ScrollBars.Both,
             WordWrap = false,
             Font = new Font("Consolas", 9F),
             BackColor = Color.FromArgb(248, 250, 252),
