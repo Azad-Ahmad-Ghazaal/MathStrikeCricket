@@ -52,7 +52,7 @@ public sealed class PlayerSelectionForm : Form
             if (e.NewValue == CheckState.Checked && _players.CheckedItems.Count >= 11)
                 e.NewValue = CheckState.Unchecked;
 
-            BeginInvoke(UpdateCount);
+            BeginInvoke(new Action(UpdateCount));
         };
 
         _countLabel.SetBounds(34, 520, 435, 28);
