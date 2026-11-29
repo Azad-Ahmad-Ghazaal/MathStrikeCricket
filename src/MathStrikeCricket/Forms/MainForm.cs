@@ -43,6 +43,7 @@ public sealed class MainForm : Form
     private readonly Label _question = new();
     private readonly Label _timerLabel = new();
     private readonly Label _score = new();
+    private readonly Label _teamRoles = new();
     private readonly Label _battersAtCrease = new();
     private readonly Label _targetInfo = new();
     private readonly TextBox _answer = new();
@@ -241,7 +242,13 @@ public sealed class MainForm : Form
             ? _configuration.PlayingXIA : _configuration.PlayingXIB;
         IReadOnlyList<Player> bowlingOrder = bowling == _configuration.TeamA
             ? _configuration.PlayingXIA : _configuration.PlayingXIB;
-        _scorecard = new InningsScorecard(battingOrder, bowlingOrder, _configuration.OversPerInnings);
+        // Only selected bowlers and all-rounders are used in the bowling rotation.
+        List<Player> bowlingOptions = bowlingOrder
+            .Where(player => player.Role.Contains("Bowler", StringComparison.OrdinalIgnoreCase) ||
+                             player.Role.Contains("All-rounder", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        if (bowlingOptions.Count == 0) bowlingOptions = bowlingOrder.ToList();
+        _scorecard = new InningsScorecard(battingOrder, bowlingOptions, _configuration.OversPerInnings);
 
         // A positive target activates early completion when the chase is successful.
         if (_isSecondInnings)
@@ -253,13 +260,21 @@ public sealed class MainForm : Form
             $"{(_isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {batting.Name}",
             12, 19));
 
+        Player? captain = batting == _configuration.TeamA ? _configuration.CaptainA : _configuration.CaptainB;
+        Player? wicketkeeper = batting == _configuration.TeamA ? _configuration.WicketkeeperA : _configuration.WicketkeeperB;
+        _teamRoles.SetBounds(30, 60, 760, 24);
+        _teamRoles.TextAlign = ContentAlignment.MiddleCenter;
+        _teamRoles.ForeColor = Color.FromArgb(75, 91, 108);
+        _teamRoles.Text = $"Captain: {captain?.Name ?? "—"}  |  Wicketkeeper: {wicketkeeper?.Name ?? "—"}";
+        panel.Controls.Add(_teamRoles);
+
         _score.Text = "0/0  |  Overs 0.0  |  RR 0.00";
-        _score.SetBounds(30, 70, 760, 42);
+        _score.SetBounds(30, 86, 760, 42);
         _score.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
         _score.ForeColor = Color.FromArgb(30, 116, 165);
         panel.Controls.Add(_score);
 
-        _targetInfo.SetBounds(30, 112, 760, 30);
+        _targetInfo.SetBounds(30, 130, 760, 30);
         _targetInfo.TextAlign = ContentAlignment.MiddleCenter;
         _targetInfo.ForeColor = Color.FromArgb(35, 112, 145);
         _targetInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
