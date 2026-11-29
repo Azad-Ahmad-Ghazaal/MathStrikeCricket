@@ -34,6 +34,8 @@ public sealed class MainForm : Form
     private readonly ComboBox _teamB = new();
     private readonly ComboBox _difficulty = new();
     private readonly NumericUpDown _overs = new();
+    private readonly NumericUpDown _battingPowerplayOvers = new();
+    private readonly NumericUpDown _bowlingPowerplayOvers = new();
     private readonly Label _status = new();
     private readonly Label _question = new();
     private readonly Label _timerLabel = new();
@@ -50,8 +52,8 @@ public sealed class MainForm : Form
         Text = "MathStrike Cricket";
         MinimumSize = new Size(980, 700);
         StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(14, 22, 38);
-        ForeColor = Color.White;
+        BackColor = Color.FromArgb(241, 246, 250);
+        ForeColor = Color.FromArgb(35, 49, 66);
         Font = new Font("Segoe UI", 10F);
 
         // A single timer is reused for every question and both innings.
@@ -71,7 +73,7 @@ public sealed class MainForm : Form
             Height = 76,
             TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font("Segoe UI", 23F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(105, 190, 255)
+            ForeColor = Color.FromArgb(30, 116, 165)
         };
 
         _content.Dock = DockStyle.Fill;
@@ -94,6 +96,8 @@ public sealed class MainForm : Form
         AddField(panel, "Team B", _teamB, 162);
         AddField(panel, "Difficulty", _difficulty, 242);
         AddField(panel, "Overs per innings", _overs, 322);
+        AddField(panel, "Batting advantage overs (start)", _battingPowerplayOvers, 402);
+        AddField(panel, "Bowling advantage overs (end)", _bowlingPowerplayOvers, 482);
 
         // Populate the selectors from the local team catalog.
         _teamA.Items.Clear();
@@ -114,7 +118,14 @@ public sealed class MainForm : Form
         _overs.Maximum = 90;
         _overs.Value = 20;
 
-        var start = MakeButton("CONTINUE TO TOSS", 410, 54);
+        _battingPowerplayOvers.Minimum = 0;
+        _battingPowerplayOvers.Maximum = 6;
+        _battingPowerplayOvers.Value = 6;
+        _bowlingPowerplayOvers.Minimum = 0;
+        _bowlingPowerplayOvers.Maximum = 6;
+        _bowlingPowerplayOvers.Value = 4;
+
+        var start = MakeButton("CONTINUE TO TOSS", 540, 54);
         start.Click += (_, _) => BeginToss();
         panel.Controls.Add(start);
         _content.Controls.Add(panel);
@@ -138,7 +149,9 @@ public sealed class MainForm : Form
             Difficulty = Enum.Parse<DifficultyLevel>(
                 _difficulty.SelectedItem?.ToString() ?? nameof(DifficultyLevel.Medium)),
             OversPerInnings = (int)_overs.Value,
-            QuestionTimeSeconds = 30
+            QuestionTimeSeconds = 30,
+            BattingPowerplayOvers = (int)_battingPowerplayOvers.Value,
+            BowlingPowerplayOvers = (int)_bowlingPowerplayOvers.Value
         };
 
         // Each team confirms its own Playing XI before the toss.
@@ -226,7 +239,7 @@ public sealed class MainForm : Form
 
         _targetInfo.SetBounds(30, 112, 760, 30);
         _targetInfo.TextAlign = ContentAlignment.MiddleCenter;
-        _targetInfo.ForeColor = Color.LightSkyBlue;
+        _targetInfo.ForeColor = Color.FromArgb(35, 112, 145);
         _targetInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
         _targetInfo.Text = _isSecondInnings
             ? $"TARGET: {_match.Target}  |  NEED: {_match.RunsRequired} FROM {_match.BallsRemaining} BALLS"
@@ -293,7 +306,21 @@ public sealed class MainForm : Form
             return;
         }
 
-        var generatedQuestion = _questions.Create(_configuration.Difficulty);
+        int currentOver = _match.LegalBalls / 6 + 1;
+        int totalOvers = _configuration.OversPerInnings;
+        bool battingAdvantage = currentOver <= _configuration.BattingPowerplayOvers;
+        bool bowlingAdvantage = _configuration.BowlingPowerplayOvers > 0 &&
+            currentOver > totalOvers - _configuration.BowlingPowerplayOvers;
+        DifficultyLevel phaseDifficulty = battingAdvantage
+            ? StepDifficulty(_configuration.Difficulty, -1)
+            : bowlingAdvantage
+                ? StepDifficulty(_configuration.Difficulty, 1)
+                : _configuration.Difficulty;
+
+        var generatedQuestion = _questions.Create(phaseDifficulty);
+        string phaseLabel = battingAdvantage ? "BATTING POWERPLAY" :
+            bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
+        _status.Text = $"{phaseLabel} • {phaseDifficulty} questions";
         _correctAnswer = generatedQuestion.Answer;
         _question.Text = generatedQuestion.Text;
         _answer.Clear();
@@ -306,6 +333,12 @@ public sealed class MainForm : Form
         _timer.Start();
         _status.Text = "Solve the question before the timer reaches zero.";
         _answer.Focus();
+    }
+
+    private static DifficultyLevel StepDifficulty(DifficultyLevel difficulty, int step)
+    {
+        int next = Math.Clamp((int)difficulty + step, (int)DifficultyLevel.Easy, (int)DifficultyLevel.Expert);
+        return (DifficultyLevel)next;
     }
 
     private void SubmitButtonClick(object? sender, EventArgs e) => CheckAnswer();
@@ -487,11 +520,11 @@ public sealed class MainForm : Form
     {
         return new Panel
         {
-            Size = new Size(820, 570),
-            BackColor = Color.FromArgb(27, 39, 60),
+            Size = new Size(820, 650),
+            BackColor = Color.FromArgb(255, 255, 255),
             Anchor = AnchorStyles.None,
             Left = Math.Max(0, (_content.ClientSize.Width - 820) / 2),
-            Top = Math.Max(0, (_content.ClientSize.Height - 570) / 2)
+            Top = Math.Max(0, (_content.ClientSize.Height - 650) / 2)
         };
     }
 
@@ -545,7 +578,7 @@ public sealed class MainForm : Form
     {
         button.FlatStyle = FlatStyle.Flat;
         button.FlatAppearance.BorderSize = 0;
-        button.BackColor = Color.FromArgb(42, 142, 220);
+        button.BackColor = Color.FromArgb(45, 132, 112);
         button.ForeColor = Color.White;
         button.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         button.Cursor = Cursors.Hand;
