@@ -1,4 +1,5 @@
 using MathStrikeCricket.Models;
+using System.Text.Json;
 
 namespace MathStrikeCricket.Services;
 
@@ -8,10 +9,14 @@ public static class TeamCatalog
     private static readonly string[] Roles =
         ["Batter", "Batter", "All-rounder", "Bowler", "Bowler", "Wicketkeeper"];
     private static List<Team>? _teams;
+    private static readonly string RosterFile = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MathStrikeCricket", "custom-players.json");
 
     public static IReadOnlyList<Team> GetTeams()
     {
-        if (_teams is not null) return _teams.AsReadOnly();
+        if (_teams is not null) LoadSavedPlayers();
+        return _teams.AsReadOnly();
 
         string[][] names =
         [
