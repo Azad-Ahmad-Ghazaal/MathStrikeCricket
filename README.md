@@ -27,14 +27,17 @@ dotnet publish src/MathStrikeCricket/MathStrikeCricket.csproj -c Release -r win-
 
 ## Current milestone
 
-- Team selection and toss
-- Difficulty selection
-- Timed arithmetic questions
-- Shot selection after a correct answer
-- Live innings score, wickets, overs, and run rate
+- Team selection, toss, and batting/bowling choice
+- Squad player registration with local persistence in the user's AppData folder
+- Playing XI selection, batting-order arrangement, captain, and wicketkeeper assignment
+- Configurable opening batting-advantage and closing bowling-advantage overs
+- Powerplay-aware question difficulty: easier questions in the batting phase and harder questions in the bowling phase
+- Timed maths questions and shot selection
+- First innings, target chase, live score, wickets, overs, run rate, and match result
+- Light interface colours and static cricket equipment/pitch illustration; no character art or animations
 
-## Planned work
+## Next development priorities
 
-Playing XI management, second innings and chase logic, match formats, tournament progression, save/load, audio, improved visuals, and final Windows packaging.
+Player-by-player batting and bowling scorecards, striker rotation and batting-order progression in the match, more complete cricket extras/rules, improved match summaries, tournament progression, and final gameplay testing on Windows.
 
-All source files should include explanatory comments as the project grows.
+All source files should include explanatory comments.
