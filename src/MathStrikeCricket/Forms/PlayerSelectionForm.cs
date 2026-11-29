@@ -1,4 +1,5 @@
 using MathStrikeCricket.Models;
+using MathStrikeCricket.Services;
 
 namespace MathStrikeCricket.Forms;
 
@@ -128,7 +129,7 @@ public sealed class PlayerSelectionForm : Form
         using var dialog = new AddPlayerDialog();
         if (dialog.ShowDialog(this) != DialogResult.OK || dialog.CreatedPlayer is null) return;
 
-        if (!_team.AddPlayer(dialog.CreatedPlayer))
+        if (!TeamCatalog.AddPlayer(_team, dialog.CreatedPlayer))
         {
             MessageBox.Show("A player with this name already exists in this squad.", "Duplicate player",
                 MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -174,8 +175,8 @@ public sealed class PlayerSelectionForm : Form
         }
 
         if (selected.Count == 0) return;
-        _captain.SelectedItem = selected.Contains(previousCaptain) ? previousCaptain : selected[0];
-        _keeper.SelectedItem = selected.Contains(previousKeeper) ? previousKeeper :
+        _captain.SelectedItem = previousCaptain is not null && selected.Contains(previousCaptain) ? previousCaptain : selected[0];
+        _keeper.SelectedItem = previousKeeper is not null && selected.Contains(previousKeeper) ? previousKeeper :
             selected.FirstOrDefault(player => player.Role.Contains("Wicket", StringComparison.OrdinalIgnoreCase))
             ?? selected[0];
     }
