@@ -90,7 +90,7 @@ public sealed class PlayerSelectionForm : Form
         _keeper.SetBounds(440, 632, 175, 34);
         _keeper.DropDownStyle = ComboBoxStyle.DropDownList;
 
-        var confirm = MakeButton("CONFIRM PLAYING XI", 155, 690, 340, 42);
+        var confirm = MakeButton("CONFIRM PLAYING XI", 155, 670, 340, 42);
         confirm.Click += (_, _) =>
         {
             if (_players.CheckedItems.Count != 11)
