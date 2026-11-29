@@ -501,14 +501,14 @@ public sealed class MainForm : Form
         panel.Controls.Add(Heading($"Overs: {_firstInningsOvers}", 165, 16));
         panel.Controls.Add(Heading($"{_chasingTeam.Name} need {target} runs to win", 225, 20));
         panel.Controls.Add(Heading($"Target: {target}  •  Overs: {_configuration.OversPerInnings}", 275, 16));
-        var scorecard = MakeScorecardBox(_firstInningsScorecardText, 325, 760, 255);
+        var scorecard = MakeScorecardBox(_firstInningsScorecardText, 325, 760, 280);
         panel.Controls.Add(scorecard);
 
-        var chase = MakeButton("START SECOND INNINGS", 360, 56);
+        var chase = MakeButton("START SECOND INNINGS", 640, 56);
         chase.Click += (_, _) => StartSecondInnings();
         panel.Controls.Add(chase);
 
-        var cancel = MakeButton("END MATCH / BACK TO SETUP", 435, 48);
+        var cancel = MakeButton("END MATCH / BACK TO SETUP", 710, 48);
         cancel.Click += (_, _) => ShowSetup();
         panel.Controls.Add(cancel);
 
@@ -552,9 +552,9 @@ public sealed class MainForm : Form
             $"{_chasingTeam.Name}: {_match.Runs}/{_match.Wickets} ({_match.OversText})",
             275, 15));
         string completeScorecards = $"FIRST INNINGS — {_firstInningsTeam.Name}{Environment.NewLine}{_firstInningsScorecardText}{Environment.NewLine}{Environment.NewLine}SECOND INNINGS — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}";
-        panel.Controls.Add(MakeScorecardBox(completeScorecards, 325, 760, 260));
+        panel.Controls.Add(MakeScorecardBox(completeScorecards, 325, 760, 280));
 
-        var again = MakeButton("PLAY ANOTHER MATCH", 370, 56);
+        var again = MakeButton("PLAY ANOTHER MATCH", 650, 56);
         again.Click += (_, _) => ShowSetup();
         panel.Controls.Add(again);
         _content.Controls.Add(panel);
