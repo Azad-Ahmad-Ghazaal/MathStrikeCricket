@@ -241,7 +241,7 @@ public sealed class MainForm : Form
             ? _configuration.PlayingXIA : _configuration.PlayingXIB;
         IReadOnlyList<Player> bowlingOrder = bowling == _configuration.TeamA
             ? _configuration.PlayingXIA : _configuration.PlayingXIB;
-        _scorecard = new InningsScorecard(battingOrder, bowlingOrder);
+        _scorecard = new InningsScorecard(battingOrder, bowlingOrder, _configuration.OversPerInnings);
 
         // A positive target activates early completion when the chase is successful.
         if (_isSecondInnings)
@@ -401,7 +401,7 @@ public sealed class MainForm : Form
         {
             _status.Text = $"Incorrect. The answer was {_correctAnswer}. WICKET!";
             _match.AddWicket();
-            _scorecard?.RecordWicket();
+            _scorecard?.RecordWicket("maths mistake");
             UpdateScore();
             NextQuestion();
         }
@@ -419,7 +419,7 @@ public sealed class MainForm : Form
         if (outcome.IsWicket)
         {
             _match.AddWicket();
-            _scorecard?.RecordWicket();
+            _scorecard?.RecordWicket("failed shot");
         }
         else
         {
