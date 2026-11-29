@@ -3,7 +3,8 @@ using MathStrikeCricket.Models;
 namespace MathStrikeCricket.Services;
 
 /// <summary>
-/// Tracks the current innings and applies cricket scoring rules.
+/// Tracks one innings and enforces the basic limited-overs scoring rules.
+/// Every attempted delivery consumes one legal ball in this first game version.
 /// </summary>
 public sealed class MatchEngine
 {
@@ -12,17 +13,37 @@ public sealed class MatchEngine
     public int LegalBalls { get; private set; }
     public int OversLimit { get; }
     public int Target { get; set; }
-    public bool IsComplete => Wickets >= 10 || LegalBalls >= OversLimit * 6 ||
-                              (Target > 0 && Runs >= Target);
+
+    /// <summary>True when the batting side is all out, overs are complete, or the chase is won.</summary>
+    public bool IsComplete =>
+        Wickets >= 10 ||
+        LegalBalls >= OversLimit * 6 ||
+        (Target > 0 && Runs >= Target);
+
+    public int BallsRemaining => Math.Max(0, OversLimit * 6 - LegalBalls);
+    public int RunsRequired => Target <= 0 ? 0 : Math.Max(0, Target - Runs);
+
+    public string OversText => $"{LegalBalls / 6}.{LegalBalls % 6}";
+
+    public string RunRate =>
+        LegalBalls == 0 ? "0.00" : (Runs * 6.0 / LegalBalls).ToString("0.00");
+
+    public string RequiredRunRate =>
+        BallsRemaining == 0 || RunsRequired == 0
+            ? "0.00"
+            : (RunsRequired * 6.0 / BallsRemaining).ToString("0.00");
 
     public MatchEngine(int oversLimit)
     {
+        // Keep the innings length within a sensible one-day match range.
         OversLimit = Math.Clamp(oversLimit, 1, 90);
     }
 
     public void AddRuns(int runs)
     {
         if (IsComplete) return;
+
+        // Negative scores are not valid cricket deliveries.
         Runs += Math.Max(0, runs);
         LegalBalls++;
     }
@@ -30,7 +51,8 @@ public sealed class MatchEngine
     public void AddWicket()
     {
         if (IsComplete) return;
-        Wickets++;
+
+        Wickets = Math.Min(10, Wickets + 1);
         LegalBalls++;
     }
 
@@ -39,7 +61,4 @@ public sealed class MatchEngine
         if (IsComplete) return;
         LegalBalls++;
     }
-
-    public string OversText => $"{LegalBalls / 6}.{LegalBalls % 6}";
-    public string RunRate => LegalBalls == 0 ? "0.00" : (Runs * 6.0 / LegalBalls).ToString("0.00");
 }
