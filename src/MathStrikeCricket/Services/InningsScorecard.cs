@@ -82,7 +82,7 @@ public sealed class InningsScorecard
 
     public InningsScorecard(IReadOnlyList<Player> battingOrder, IReadOnlyList<Player> bowlingOrder, int oversLimit)
     {
-        if (battingOrder.Count != 11 || bowlingOrder.Count != 11)
+        if (battingOrder.Count != 11 || bowlingOrder.Count == 0)
             throw new ArgumentException("Both teams must provide exactly eleven players.");
 
         _battingOrder = battingOrder.ToList();
