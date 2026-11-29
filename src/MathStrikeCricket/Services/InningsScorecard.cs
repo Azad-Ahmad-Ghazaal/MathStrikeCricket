@@ -1,0 +1,159 @@
+using MathStrikeCricket.Models;
+
+namespace MathStrikeCricket.Services;
+
+/// <summary>One batter's score for the current innings.</summary>
+public sealed class BatterScore
+{
+    public Player Player { get; }
+    public int Runs { get; private set; }
+    public int BallsFaced { get; private set; }
+    public int Fours { get; private set; }
+    public int Sixes { get; private set; }
+    public bool IsOut { get; private set; }
+    public string Dismissal { get; private set; } = "not out";
+
+    public string StrikeRate => BallsFaced == 0 ? "0.00" : (Runs * 100.0 / BallsFaced).ToString("0.00");
+
+    public BatterScore(Player player) => Player = player;
+
+    /// <summary>Records one legal delivery faced and its batting outcome.</summary>
+    internal void RecordBall(int runs)
+    {
+        if (IsOut) return;
+        BallsFaced++;
+        Runs += Math.Max(0, runs);
+        if (runs == 4) Fours++;
+        if (runs == 6) Sixes++;
+    }
+
+    internal void Dismiss(string how = "bowled") 
+    {
+        IsOut = true;
+        Dismissal = how;
+    }
+
+    public override string ToString() =>
+        $"{Player.Name,-18} {Runs,3} ({BallsFaced,2})  4s:{Fours}  6s:{Sixes}  SR:{StrikeRate}  {Dismissal}";
+}
+
+/// <summary>One bowler's figures for the current innings.</summary>
+public sealed class BowlerFigures
+{
+    public Player Player { get; }
+    public int LegalBalls { get; private set; }
+    public int RunsConceded { get; private set; }
+    public int Wickets { get; private set; }
+
+    public string OversText => $"{LegalBalls / 6}.{LegalBalls % 6}";
+    public string Economy => LegalBalls == 0 ? "0.00" : (RunsConceded * 6.0 / LegalBalls).ToString("0.00");
+
+    public BowlerFigures(Player player) => Player = player;
+
+    internal void RecordDelivery(int runs, bool wicket)
+    {
+        LegalBalls++;
+        RunsConceded += Math.Max(0, runs);
+        if (wicket) Wickets++;
+    }
+
+    public override string ToString() =>
+        $"{Player.Name,-18} O:{OversText}  R:{RunsConceded}  W:{Wickets}  Econ:{Economy}";
+}
+
+/// <summary>
+/// Tracks the batting order, striker rotation, individual batter statistics,
+/// and a simple rotating bowler list for one innings.
+/// </summary>
+public sealed class InningsScorecard
+{
+    private readonly List<Player> _battingOrder;
+    private readonly List<BatterScore> _batters = [];
+    private readonly List<BowlerFigures> _bowlers = [];
+    private int _nextBatterIndex;
+    private int _bowlerIndex;
+
+    public IReadOnlyList<BatterScore> Batters => _batters.AsReadOnly();
+    public IReadOnlyList<BowlerFigures> Bowlers => _bowlers.AsReadOnly();
+    public BatterScore? Striker { get; private set; }
+    public BatterScore? NonStriker { get; private set; }
+    public BowlerFigures? CurrentBowler => _bowlers.Count == 0 ? null : _bowlers[_bowlerIndex % _bowlers.Count];
+
+    public InningsScorecard(IReadOnlyList<Player> battingOrder, IReadOnlyList<Player> bowlingOrder)
+    {
+        if (battingOrder.Count != 11 || bowlingOrder.Count != 11)
+            throw new ArgumentException("Both teams must provide exactly eleven players.");
+
+        _battingOrder = battingOrder.ToList();
+        _bowlers.AddRange(bowlingOrder.Select(player => new BowlerFigures(player)));
+        Striker = BringInNextBatter();
+        NonStriker = BringInNextBatter();
+    }
+
+    /// <summary>Records a scoring shot, rotates strike, and changes bowler after six balls.</summary>
+    public void RecordRuns(int runs)
+    {
+        if (Striker is null) return;
+        Striker.RecordBall(runs);
+        CurrentBowler?.RecordDelivery(runs, false);
+        if (runs % 2 == 1) SwapStrike();
+        FinishDelivery();
+    }
+
+    /// <summary>Records a wicket against the striker and brings in the next player.</summary>
+    public void RecordWicket()
+    {
+        if (Striker is null) return;
+        Striker.RecordBall(0);
+        Striker.Dismiss();
+        CurrentBowler?.RecordDelivery(0, true);
+        Striker = BringInNextBatter();
+        FinishDelivery();
+    }
+
+    /// <summary>Records a timed-out or defensive dot ball and rotates at over end.</summary>
+    public void RecordDotBall()
+    {
+        if (Striker is null) return;
+        Striker.RecordBall(0);
+        CurrentBowler?.RecordDelivery(0, false);
+        FinishDelivery();
+    }
+
+    private BatterScore? BringInNextBatter()
+    {
+        if (_nextBatterIndex >= _battingOrder.Count) return null;
+        var batter = new BatterScore(_battingOrder[_nextBatterIndex++]);
+        _batters.Add(batter);
+        return batter;
+    }
+
+    private void FinishDelivery()
+    {
+        // Every six legal deliveries complete an over and exchange ends.
+        int totalBalls = _bowlers.Sum(bowler => bowler.LegalBalls);
+        if (totalBalls > 0 && totalBalls % 6 == 0)
+        {
+            SwapStrike();
+            _bowlerIndex = (_bowlerIndex + 1) % _bowlers.Count;
+        }
+    }
+
+    private void SwapStrike() => (Striker, NonStriker) = (NonStriker, Striker);
+
+    /// <summary>Returns readable batting and bowling tables for the innings summary.</summary>
+    public string BuildSummary()
+    {
+        var lines = new List<string> { "BATTING", "Name                 R   B   4s  6s   SR" };
+        lines.AddRange(_batters.Select(batter =>
+            $"{batter.Player.Name,-20} {batter.Runs,3} {batter.BallsFaced,3} {batter.Fours,3} {batter.Sixes,3} {batter.StrikeRate,6}  {batter.Dismissal}"));
+        lines.Add("");
+        lines.Add("BOWLING");
+        lines.Add("Name                 O      R   W   Econ");
+        lines.AddRange(_bowlers.Where(bowler => bowler.LegalBalls > 0).Select(bowler =>
+            $"{bowler.Player.Name,-20} {bowler.OversText,4} {bowler.RunsConceded,5} {bowler.Wickets,3} {bowler.Economy,7}"));
+        if (Striker is not null || NonStriker is not null)
+            lines.Add($"At crease: {Striker?.Player.Name ?? "—"}* / {NonStriker?.Player.Name ?? "—"}");
+        return string.Join(Environment.NewLine, lines);
+    }
+}
