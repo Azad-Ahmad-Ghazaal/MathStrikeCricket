@@ -325,7 +325,11 @@ public sealed class MainForm : Form
         var generatedQuestion = _questions.Create(phaseDifficulty);
         string phaseLabel = battingAdvantage ? "BATTING POWERPLAY" :
             bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
-        _currentPhaseDescription = $"{phaseLabel} • {phaseDifficulty} questions";
+        int nextBatterIndex = Math.Min(_match.Wickets + 2, _configuration.PlayingXIA.Count - 1);
+        string nextBatter = _configuration.PlayingXIA.Count == 11
+            ? _configuration.PlayingXIA[nextBatterIndex].Name
+            : "Not selected";
+        _currentPhaseDescription = $"{phaseLabel} • {phaseDifficulty} questions • Next in: {nextBatter}";
         _correctAnswer = generatedQuestion.Answer;
         _question.Text = generatedQuestion.Text;
         _answer.Clear();
