@@ -13,6 +13,8 @@ public sealed class MainForm : Form
     private readonly IReadOnlyList<Team> _teams = TeamCatalog.GetTeams();
     private readonly QuestionGenerator _questions = new();
     private MatchEngine? _match;
+    private InningsScorecard? _scorecard;
+    private string _firstInningsScorecardText = string.Empty;
     private MatchConfiguration _configuration = new();
 
     // Match-level state is retained between the first and second innings.
@@ -23,6 +25,7 @@ public sealed class MainForm : Form
     private int _firstInningsRuns;
     private int _firstInningsWickets;
     private string _firstInningsOvers = "0.0";
+        _firstInningsScorecardText = string.Empty;
     private bool _isSecondInnings;
 
     private int _correctAnswer;
@@ -41,6 +44,7 @@ public sealed class MainForm : Form
     private readonly Label _question = new();
     private readonly Label _timerLabel = new();
     private readonly Label _score = new();
+    private readonly Label _battersAtCrease = new();
     private readonly Label _targetInfo = new();
     private readonly TextBox _answer = new();
     private readonly Button _submit = new();
@@ -225,6 +229,11 @@ public sealed class MainForm : Form
         _currentBattingTeam = batting;
         _currentBowlingTeam = bowling;
         _match = new MatchEngine(_configuration.OversPerInnings);
+        IReadOnlyList<Player> battingOrder = batting == _configuration.TeamA
+            ? _configuration.PlayingXIA : _configuration.PlayingXIB;
+        IReadOnlyList<Player> bowlingOrder = bowling == _configuration.TeamA
+            ? _configuration.PlayingXIA : _configuration.PlayingXIB;
+        _scorecard = new InningsScorecard(battingOrder, bowlingOrder);
 
         // A positive target activates early completion when the chase is successful.
         if (_isSecondInnings)
@@ -251,26 +260,32 @@ public sealed class MainForm : Form
             : $"First innings • {_configuration.OversPerInnings} overs";
         panel.Controls.Add(_targetInfo);
 
+        _battersAtCrease.SetBounds(30, 238, 760, 28);
+        _battersAtCrease.TextAlign = ContentAlignment.MiddleCenter;
+        _battersAtCrease.ForeColor = Color.FromArgb(45, 132, 112);
+        _battersAtCrease.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        panel.Controls.Add(_battersAtCrease);
+
         // Equipment-only pitch illustration; no player characters are rendered.
         var pitchVisual = new CricketPitchPanel();
-        pitchVisual.SetBounds(30, 145, 760, 90);
+        pitchVisual.SetBounds(30, 270, 760, 78);
         panel.Controls.Add(pitchVisual);
 
-        _question.SetBounds(30, 245, 760, 52);
+        _question.SetBounds(30, 355, 760, 52);
         _question.Font = new Font("Segoe UI", 25F, FontStyle.Bold);
         _question.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_question);
 
-        _timerLabel.SetBounds(30, 300, 760, 28);
+        _timerLabel.SetBounds(30, 410, 760, 28);
         _timerLabel.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_timerLabel);
 
-        _answer.SetBounds(180, 337, 430, 42);
+        _answer.SetBounds(180, 447, 430, 42);
         _answer.Font = new Font("Segoe UI", 16F);
         _answer.PlaceholderText = "Type your answer";
         panel.Controls.Add(_answer);
 
-        _submit.SetBounds(300, 389, 190, 46);
+        _submit.SetBounds(300, 499, 190, 46);
         _submit.Text = "SUBMIT ANSWER";
         StyleButton(_submit);
         // Detach before attaching so a second innings never submits twice.
@@ -278,14 +293,14 @@ public sealed class MainForm : Form
         _submit.Click += SubmitButtonClick;
         panel.Controls.Add(_submit);
 
-        _shot.SetBounds(180, 455, 250, 40);
+        _shot.SetBounds(180, 565, 250, 40);
         _shot.DropDownStyle = ComboBoxStyle.DropDownList;
         _shot.Items.Clear();
         _shot.Items.AddRange(Enum.GetNames<ShotType>());
         _shot.SelectedIndex = 1;
         panel.Controls.Add(_shot);
 
-        _playShot.SetBounds(450, 455, 160, 40);
+        _playShot.SetBounds(450, 565, 160, 40);
         _playShot.Text = "PLAY SHOT";
         StyleButton(_playShot);
         _playShot.Enabled = false;
@@ -293,7 +308,7 @@ public sealed class MainForm : Form
         _playShot.Click += PlayShotButtonClick;
         panel.Controls.Add(_playShot);
 
-        _status.SetBounds(30, 510, 760, 42);
+        _status.SetBounds(30, 615, 760, 28);
         _status.TextAlign = ContentAlignment.MiddleCenter;
         _status.ForeColor = Color.FromArgb(35, 112, 145);
         panel.Controls.Add(_status);
@@ -378,6 +393,7 @@ public sealed class MainForm : Form
         {
             _status.Text = $"Incorrect. The answer was {_correctAnswer}. WICKET!";
             _match.AddWicket();
+            _scorecard?.RecordWicket();
             UpdateScore();
             NextQuestion();
         }
@@ -401,6 +417,7 @@ public sealed class MainForm : Form
 
         int runs = possibleRuns[Random.Shared.Next(possibleRuns.Length)];
         _match.AddRuns(runs);
+        _scorecard?.RecordRuns(runs);
         _status.Text = runs == 0 ? "Dot ball!" : $"Beautiful shot! {runs} run(s).";
         UpdateScore();
         NextQuestion();
@@ -416,6 +433,7 @@ public sealed class MainForm : Form
 
         _timer.Stop();
         _match.AddDotBall();
+        _scorecard?.RecordDotBall();
         _status.Text = "Time is up! Dot ball.";
         UpdateScore();
         NextQuestion();
@@ -430,6 +448,9 @@ public sealed class MainForm : Form
 
         _score.Text =
             $"{_match.Runs}/{_match.Wickets}  |  Overs {_match.OversText}  |  RR {_match.RunRate}";
+        _battersAtCrease.Text = _scorecard is null
+            ? string.Empty
+            : $"STRIKER: {_scorecard.Striker?.Player.Name ?? "All out"}  |  NON-STRIKER: {_scorecard.NonStriker?.Player.Name ?? "—"}  |  BOWLER: {_scorecard.CurrentBowler?.Player.Name ?? "—"}";
 
         if (_isSecondInnings)
         {
@@ -451,6 +472,7 @@ public sealed class MainForm : Form
             _firstInningsRuns = _match.Runs;
             _firstInningsWickets = _match.Wickets;
             _firstInningsOvers = _match.OversText;
+            _firstInningsScorecardText = _scorecard?.BuildSummary() ?? string.Empty;
             ShowInningsBreak();
             return;
         }
@@ -470,6 +492,8 @@ public sealed class MainForm : Form
         panel.Controls.Add(Heading($"Overs: {_firstInningsOvers}", 165, 16));
         panel.Controls.Add(Heading($"{_chasingTeam.Name} need {target} runs to win", 225, 20));
         panel.Controls.Add(Heading($"Target: {target}  •  Overs: {_configuration.OversPerInnings}", 275, 16));
+        var scorecard = MakeScorecardBox(_firstInningsScorecardText, 325, 760, 255);
+        panel.Controls.Add(scorecard);
 
         var chase = MakeButton("START SECOND INNINGS", 360, 56);
         chase.Click += (_, _) => StartSecondInnings();
@@ -518,6 +542,8 @@ public sealed class MainForm : Form
         panel.Controls.Add(Heading(
             $"{_chasingTeam.Name}: {_match.Runs}/{_match.Wickets} ({_match.OversText})",
             275, 15));
+        string completeScorecards = $"FIRST INNINGS — {_firstInningsTeam.Name}{Environment.NewLine}{_firstInningsScorecardText}{Environment.NewLine}{Environment.NewLine}SECOND INNINGS — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}";
+        panel.Controls.Add(MakeScorecardBox(completeScorecards, 325, 760, 260));
 
         var again = MakeButton("PLAY ANOTHER MATCH", 370, 56);
         again.Click += (_, _) => ShowSetup();
@@ -525,15 +551,32 @@ public sealed class MainForm : Form
         _content.Controls.Add(panel);
     }
 
+    /// <summary>Creates a read-only, scrollable scorecard for innings and match summaries.</summary>
+    private static TextBox MakeScorecardBox(string text, int top, int width, int height)
+    {
+        return new TextBox
+        {
+            Multiline = true,
+            ReadOnly = true,
+            ScrollBars = ScrollBars.Vertical,
+            WordWrap = false,
+            Font = new Font("Consolas", 9F),
+            BackColor = Color.FromArgb(248, 250, 252),
+            ForeColor = Color.FromArgb(35, 49, 66),
+            Bounds = new Rectangle(30, top, width, height),
+            Text = text
+        };
+    }
+
     private Panel CreateCard()
     {
         return new Panel
         {
-            Size = new Size(820, 650),
+            Size = new Size(820, 900),
             BackColor = Color.FromArgb(255, 255, 255),
             Anchor = AnchorStyles.None,
             Left = Math.Max(0, (_content.ClientSize.Width - 820) / 2),
-            Top = Math.Max(0, (_content.ClientSize.Height - 650) / 2)
+            Top = Math.Max(0, (_content.ClientSize.Height - 900) / 2)
         };
     }
 
