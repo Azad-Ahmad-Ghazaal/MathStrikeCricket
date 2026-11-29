@@ -147,6 +147,13 @@ public sealed class MainForm : Form
             return;
         }
 
+        if ((int)_battingPowerplayOvers.Value + (int)_bowlingPowerplayOvers.Value > (int)_overs.Value)
+        {
+            MessageBox.Show("Batting and bowling powerplay overs together cannot exceed the innings length.",
+                "Powerplay settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            return;
+        }
+
         _configuration = new MatchConfiguration
         {
             TeamA = first,
@@ -407,19 +414,20 @@ public sealed class MainForm : Form
         ShotType shot = Enum.Parse<ShotType>(
             _shot.SelectedItem?.ToString() ?? nameof(ShotType.Normal));
 
-        // Each shot has its own run range to make the choice meaningful.
-        int[] possibleRuns = shot switch
+        // Batter and bowler skill ratings influence shot success and wicket risk.
+        ShotOutcome outcome = ShotResolver.Resolve(shot, _scorecard?.Striker, _scorecard?.CurrentBowler);
+        if (outcome.IsWicket)
         {
-            ShotType.Defensive => [0, 1],
-            ShotType.Normal => [1, 2, 3, 4],
-            ShotType.Lofted => [2, 4, 6],
-            _ => [4, 6, 6]
-        };
+            _match.AddWicket();
+            _scorecard?.RecordWicket();
+        }
+        else
+        {
+            _match.AddRuns(outcome.Runs);
+            _scorecard?.RecordRuns(outcome.Runs);
+        }
 
-        int runs = possibleRuns[Random.Shared.Next(possibleRuns.Length)];
-        _match.AddRuns(runs);
-        _scorecard?.RecordRuns(runs);
-        _status.Text = runs == 0 ? "Dot ball!" : $"Beautiful shot! {runs} run(s).";
+        _status.Text = outcome.Description;
         UpdateScore();
         NextQuestion();
     }
