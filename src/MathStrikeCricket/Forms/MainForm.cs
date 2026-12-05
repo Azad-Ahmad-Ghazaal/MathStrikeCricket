@@ -283,12 +283,26 @@ public sealed class MainForm : Form
             ? _configuration.PlayingXIA : _configuration.PlayingXIB;
         IReadOnlyList<Player> bowlingOrder = bowling == _configuration.TeamA
             ? _configuration.PlayingXIA : _configuration.PlayingXIB;
-        // Only selected bowlers and all-rounders are used in the bowling rotation.
+        // Prefer specialist bowlers, but include other XI members if needed to respect the
+        // maximum overs per bowler (one fifth of the innings, rounded up).
         List<Player> bowlingOptions = bowlingOrder
             .Where(player => player.Role.Contains("Bowler", StringComparison.OrdinalIgnoreCase) ||
                              player.Role.Contains("All-rounder", StringComparison.OrdinalIgnoreCase))
             .ToList();
-        if (bowlingOptions.Count == 0) bowlingOptions = bowlingOrder.ToList();
+
+        int maxOversPerBowler = Math.Max(1, (_configuration.OversPerInnings + 4) / 5);
+        int minimumBowlersRequired =
+            (_configuration.OversPerInnings + maxOversPerBowler - 1) / maxOversPerBowler;
+
+        foreach (Player player in bowlingOrder)
+        {
+            if (bowlingOptions.Count >= minimumBowlersRequired)
+                break;
+
+            if (!bowlingOptions.Contains(player))
+                bowlingOptions.Add(player);
+        }
+
         _scorecard = new InningsScorecard(battingOrder, bowlingOptions, _configuration.OversPerInnings);
         _deliveryRules = new DeliveryRules(2); // Each innings starts with two available no-ball events.
 
