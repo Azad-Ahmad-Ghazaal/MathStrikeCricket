@@ -128,17 +128,17 @@ public static class MatchLevelCatalog
         },
         new()
         {
-            LevelNumber = 10,
-            MatchTitle = "Asia Cup Final",
-            Tournament = "ACC Asia Cup",
-            Year = 2023,
-            Format = CricketFormat.ODI,
+            LevelNumber = 11,
+            MatchTitle = "Super 12 Group 2 Match",
+            Tournament = "ICC Men's T20 World Cup",
+            Year = 2021,
+            Format = CricketFormat.T20I,
             TeamA = "India",
-            TeamB = "Sri Lanka",
-            HistoricalResult = "India won by 10 wickets",
-            ScorecardSource = "https://www.pcb.com.pk/asia-cup-2023/match/34660.html",
+            TeamB = "Pakistan",
+            HistoricalResult = "Pakistan won by 10 wickets",
+            ScorecardSource = "https://www.pcb.com.pk/icc-mens-t20-world-cup-202122/match/33528.html",
             ScorecardVerified = true
-        },
+        }
     ];
 
     public static IReadOnlyList<MatchLevelDefinition> GetLevels()
