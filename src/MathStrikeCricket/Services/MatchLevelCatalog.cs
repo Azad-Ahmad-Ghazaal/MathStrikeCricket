@@ -83,7 +83,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.T20I,
             TeamA = "India",
             TeamB = "South Africa",
-            HistoricalResult = "India won the final"
+            HistoricalResult = "India won by 7 runs",
+            ScorecardSource = "https://www.bcci.tv/matches/0aaa903c-1b4e-4647-b739-bdfa695798f4/south-africa-vs-india/scorecard",
+            ScorecardVerified = true
         },
         new()
         {
