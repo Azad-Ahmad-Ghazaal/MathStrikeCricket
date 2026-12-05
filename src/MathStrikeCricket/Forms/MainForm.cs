@@ -36,6 +36,8 @@ public sealed class MainForm : Form
     private readonly ComboBox _teamA = new();
     private readonly ComboBox _teamB = new();
     private readonly ComboBox _difficulty = new();
+    private readonly ComboBox _historicalLevel = new();
+    private IReadOnlyList<MatchLevelDefinition> _verifiedHistoricalLevels = [];
     private readonly NumericUpDown _overs = new();
     private readonly NumericUpDown _battingPowerplayOvers = new();
     private readonly NumericUpDown _bowlingPowerplayOvers = new();
@@ -134,7 +136,42 @@ public sealed class MainForm : Form
         var start = MakeButton("CONTINUE TO TOSS", 540, 54);
         start.Click += (_, _) => BeginToss();
         panel.Controls.Add(start);
+
+        // Only levels with verified player-by-player scorecards are offered here.
+        _verifiedHistoricalLevels = HistoricalScorecardCatalog.GetVerifiedScorecards()
+            .Select(scorecard => MatchLevelCatalog.GetLevel(scorecard.LevelNumber))
+            .OrderBy(level => level.LevelNumber)
+            .ToList();
+        _historicalLevel.Items.Clear();
+        foreach (MatchLevelDefinition level in _verifiedHistoricalLevels)
+            _historicalLevel.Items.Add($"LEVEL {level.LevelNumber:00} • {level.Year} {level.TeamA} vs {level.TeamB}");
+        if (_historicalLevel.Items.Count > 0) _historicalLevel.SelectedIndex = 0;
+
+        AddField(panel, "Historical match preview", _historicalLevel, 610);
+        var preview = MakeButton("VIEW MATCH CONDITIONS", 680, 54);
+        preview.Click += (_, _) => ShowHistoricalMatchConditions();
+        panel.Controls.Add(preview);
         _content.Controls.Add(panel);
+    }
+
+    private void ShowHistoricalMatchConditions()
+    {
+        if (_historicalLevel.SelectedIndex < 0 ||
+            _historicalLevel.SelectedIndex >= _verifiedHistoricalLevels.Count)
+            return;
+
+        int levelNumber = _verifiedHistoricalLevels[_historicalLevel.SelectedIndex].LevelNumber;
+        try
+        {
+            MatchScenario scenario = HistoricalScenarioFactory.CreateChaseScenario(levelNumber);
+            using var form = new MatchConditionsForm(scenario);
+            form.ShowDialog(this);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(exception.Message, "Historical match preview",
+                MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
     }
 
     private void BeginToss()
