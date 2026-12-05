@@ -20,7 +20,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.T20I,
             TeamA = "India",
             TeamB = "Pakistan",
-            HistoricalResult = "India won the final"
+            HistoricalResult = "India won the final",
+            ScorecardSource = "https://www.pcb.com.pk/icc-twenty20-world-championship-200708/match/13116.html",
+            ScorecardVerified = true
         },
         new()
         {
@@ -42,7 +44,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.ODI,
             TeamA = "Pakistan",
             TeamB = "India",
-            HistoricalResult = "Pakistan won the final"
+            HistoricalResult = "Pakistan won the final",
+            ScorecardSource = "https://www.pcb.com.pk/match_detail.php?match_id=30189",
+            ScorecardVerified = true
         },
         new()
         {
