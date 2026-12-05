@@ -38,7 +38,7 @@ public sealed class QuestionChallengeEngine
     public MathQuestion? GetNextQuestion(QuestionShotType shotType)
     {
         return _questions.FirstOrDefault(question =>
-            question.ShotType == shotType && !_usedByShot.ContainsKey(question.Id.GetHashCode()));
+            question.ShotType == shotType && !_usedQuestionIds.Contains(question.Id));
     }
 
     /// <summary>Marks a question as used exactly once.</summary>
