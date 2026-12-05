@@ -36,6 +36,7 @@ public sealed class MatchScenario
     public int MatchYear { get; init; }
     public string BattingTeamName { get; init; } = string.Empty;
     public string BowlingTeamName { get; init; } = string.Empty;
+    public string HistoricalResult { get; init; } = string.Empty;
     public int InningsOvers { get; init; }
     public int TargetRuns { get; init; }
     public int CurrentRuns { get; init; }
@@ -60,7 +61,7 @@ public sealed class MatchScenario
     /// <summary>Validates scenario data before the level is shown to the player.</summary>
     public void Validate()
     {
-        if (LevelNumber is < 1 or > 10)
+        if (LevelNumber is < 1 or > 11)
             throw new InvalidOperationException("Scenario level must be between 1 and 10.");
         if (string.IsNullOrWhiteSpace(MatchTitle) ||
             string.IsNullOrWhiteSpace(BattingTeamName) ||
