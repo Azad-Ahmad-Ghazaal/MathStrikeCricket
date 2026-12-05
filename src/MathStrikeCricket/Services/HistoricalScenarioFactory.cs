@@ -16,10 +16,17 @@ public static class HistoricalScenarioFactory
             ?? throw new InvalidOperationException($"Level {levelNumber} has no verified player scorecard.");
 
         int target = scorecard.FirstInningsRuns + 1;
+        int inningsOvers = level.Format switch
+        {
+            CricketFormat.T20I => 20,
+            CricketFormat.ODI => 50,
+            CricketFormat.Test => 90,
+            _ => throw new ArgumentOutOfRangeException(nameof(level.Format))
+        };
         int ballsFaced = ParseOversToBalls(scorecard.SecondInningsOvers);
-        int inningsBalls = 20 * 6;
+        int inningsBalls = inningsOvers * 6;
         if (ballsFaced > inningsBalls)
-            throw new InvalidOperationException("The recorded chase exceeds the T20 innings limit.");
+            throw new InvalidOperationException("The recorded chase exceeds the format's innings limit.");
 
         var scenario = new MatchScenario
         {
@@ -29,7 +36,7 @@ public static class HistoricalScenarioFactory
             MatchYear = level.Year,
             BattingTeamName = scorecard.SecondInningsTeam,
             BowlingTeamName = scorecard.FirstInningsTeam,
-            InningsOvers = 20,
+            InningsOvers = inningsOvers,
             TargetRuns = target,
             CurrentRuns = scorecard.SecondInningsRuns,
             CurrentWickets = scorecard.SecondInningsWickets,
