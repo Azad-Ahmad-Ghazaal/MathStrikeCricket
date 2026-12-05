@@ -364,6 +364,56 @@ public static class HistoricalScorecardCatalog
         },
         new()
         {
+        new()
+        {
+            LevelNumber = 9,
+            FirstInningsTeam = "India", FirstInningsRuns = 240, FirstInningsWickets = 10, FirstInningsExtras = 12, FirstInningsOvers = "50.0",
+            SecondInningsTeam = "Australia", SecondInningsRuns = 241, SecondInningsWickets = 4, SecondInningsExtras = 18, SecondInningsOvers = "43.0",
+            Result = "Australia won by 6 wickets",
+            OfficialScorecardUrl = "https://www.pcb.com.pk/icc-world-cup-2023/match/34931.html",
+            CrossCheckUrl = "https://www.cricbuzz.com/live-cricket-scorecard/75651/ind-vs-aus-final-icc-cricket-world-cup-2023",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Rohit Sharma", Dismissal="c Travis Head b Glenn Maxwell", Runs=47, Balls=31, Fours=4, Sixes=3 },
+                new() { PlayerName="Shubman Gill", Dismissal="c Adam Zampa b Mitchell Starc", Runs=4, Balls=7 },
+                new() { PlayerName="Virat Kohli", Dismissal="b Pat Cummins", Runs=54, Balls=63, Fours=4 },
+                new() { PlayerName="Shreyas Iyer", Dismissal="c Josh Inglis b Pat Cummins", Runs=4, Balls=3, Fours=1 },
+                new() { PlayerName="KL Rahul", Dismissal="c Josh Inglis b Mitchell Starc", Runs=66, Balls=107, Fours=1 },
+                new() { PlayerName="Ravindra Jadeja", Dismissal="c Josh Inglis b Josh Hazlewood", Runs=9, Balls=22 },
+                new() { PlayerName="Suryakumar Yadav", Dismissal="c Josh Inglis b Josh Hazlewood", Runs=18, Balls=28, Fours=1 },
+                new() { PlayerName="Mohammed Shami", Dismissal="c Josh Inglis b Mitchell Starc", Runs=6, Balls=10, Fours=1 },
+                new() { PlayerName="Jasprit Bumrah", Dismissal="lbw b Adam Zampa", Runs=1, Balls=3 },
+                new() { PlayerName="Kuldeep Yadav", Dismissal="run out (Marnus Labuschagne/Pat Cummins)", Runs=10, Balls=18 },
+                new() { PlayerName="Mohammed Siraj", Dismissal="not out", Runs=9, Balls=8, Fours=1, NotOut=true }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Mitchell Starc", OversInBalls=60, RunsConceded=55, Wickets=3, Wides=3 },
+                new() { PlayerName="Josh Hazlewood", OversInBalls=60, RunsConceded=60, Wickets=2, Wides=1 },
+                new() { PlayerName="Glenn Maxwell", OversInBalls=36, RunsConceded=35, Wickets=1 },
+                new() { PlayerName="Pat Cummins", OversInBalls=60, RunsConceded=34, Wickets=2, Wides=2 },
+                new() { PlayerName="Adam Zampa", OversInBalls=60, RunsConceded=44, Wickets=1, Wides=1 },
+                new() { PlayerName="Mitchell Marsh", OversInBalls=12, RunsConceded=5 },
+                new() { PlayerName="Travis Head", OversInBalls=12, RunsConceded=4 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="David Warner", Dismissal="c Virat Kohli b Mohammed Shami", Runs=7, Balls=3, Fours=1 },
+                new() { PlayerName="Travis Head", Dismissal="c Shubman Gill b Mohammed Siraj", Runs=137, Balls=120, Fours=15, Sixes=4 },
+                new() { PlayerName="Mitchell Marsh", Dismissal="c KL Rahul b Jasprit Bumrah", Runs=15, Balls=15, Fours=1, Sixes=1 },
+                new() { PlayerName="Steven Smith", Dismissal="lbw b Jasprit Bumrah", Runs=4, Balls=9, Fours=1 },
+                new() { PlayerName="Marnus Labuschagne", Dismissal="not out", Runs=58, Balls=110, Fours=4, NotOut=true },
+                new() { PlayerName="Glenn Maxwell", Dismissal="not out", Runs=2, Balls=1, NotOut=true }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Jasprit Bumrah", OversInBalls=54, Maidens=2, RunsConceded=43, Wickets=2 },
+                new() { PlayerName="Mohammed Shami", OversInBalls=42, Maidens=1, RunsConceded=47, Wickets=1, Wides=3 },
+                new() { PlayerName="Ravindra Jadeja", OversInBalls=60, RunsConceded=43, Wides=1 },
+                new() { PlayerName="Kuldeep Yadav", OversInBalls=60, RunsConceded=56 },
+                new() { PlayerName="Mohammed Siraj", OversInBalls=42, RunsConceded=45, Wickets=1 }
+            ]
+        },
             LevelNumber = 11,
             FirstInningsTeam = "India", FirstInningsRuns = 151, FirstInningsWickets = 7, FirstInningsExtras = 12, FirstInningsOvers = "20.0",
             SecondInningsTeam = "Pakistan", SecondInningsRuns = 152, SecondInningsWickets = 0, SecondInningsExtras = 5, SecondInningsOvers = "17.5",
