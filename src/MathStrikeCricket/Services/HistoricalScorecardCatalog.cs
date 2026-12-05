@@ -364,8 +364,6 @@ public static class HistoricalScorecardCatalog
         },
         new()
         {
-        new()
-        {
             LevelNumber = 9,
             FirstInningsTeam = "India", FirstInningsRuns = 240, FirstInningsWickets = 10, FirstInningsExtras = 12, FirstInningsOvers = "50.0",
             SecondInningsTeam = "Australia", SecondInningsRuns = 241, SecondInningsWickets = 4, SecondInningsExtras = 18, SecondInningsOvers = "43.0",
@@ -376,7 +374,7 @@ public static class HistoricalScorecardCatalog
             [
                 new() { PlayerName="Rohit Sharma", Dismissal="c Travis Head b Glenn Maxwell", Runs=47, Balls=31, Fours=4, Sixes=3 },
                 new() { PlayerName="Shubman Gill", Dismissal="c Adam Zampa b Mitchell Starc", Runs=4, Balls=7 },
-                new() { PlayerName="Virat Kohli", Dismissal="b Pat Cummins", Runs=54, Balls=63, Fours=4 },
+                new() { PlayerName="Virat Kohli", Dismissal="c Josh Inglis b Pat Cummins", Runs=54, Balls=63, Fours=4 },
                 new() { PlayerName="Shreyas Iyer", Dismissal="c Josh Inglis b Pat Cummins", Runs=4, Balls=3, Fours=1 },
                 new() { PlayerName="KL Rahul", Dismissal="c Josh Inglis b Mitchell Starc", Runs=66, Balls=107, Fours=1 },
                 new() { PlayerName="Ravindra Jadeja", Dismissal="c Josh Inglis b Josh Hazlewood", Runs=9, Balls=22 },
@@ -412,6 +410,48 @@ public static class HistoricalScorecardCatalog
                 new() { PlayerName="Ravindra Jadeja", OversInBalls=60, RunsConceded=43, Wides=1 },
                 new() { PlayerName="Kuldeep Yadav", OversInBalls=60, RunsConceded=56 },
                 new() { PlayerName="Mohammed Siraj", OversInBalls=42, RunsConceded=45, Wickets=1 }
+            ]
+        },
+        new()
+        {
+            LevelNumber = 10,
+            FirstInningsTeam = "Sri Lanka", FirstInningsRuns = 50, FirstInningsWickets = 10, FirstInningsExtras = 5, FirstInningsOvers = "15.2",
+            SecondInningsTeam = "India", SecondInningsRuns = 51, SecondInningsWickets = 0, SecondInningsExtras = 1, SecondInningsOvers = "6.1",
+            Result = "India won by 10 wickets",
+            OfficialScorecardUrl = "https://www.pcb.com.pk/asia-cup-2023/match/34660.html",
+            CrossCheckUrl = "https://mlb.cricbuzz.com/live-cricket-scorecard/78208/asia-cup-2023-final",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Pathum Nissanka", Dismissal="c Ravindra Jadeja b Mohammed Siraj", Runs=2, Balls=4 },
+                new() { PlayerName="Kusal Perera", Dismissal="c KL Rahul b Jasprit Bumrah", Runs=0, Balls=2 },
+                new() { PlayerName="Kusal Mendis", Dismissal="b Mohammed Siraj", Runs=17, Balls=34, Fours=3 },
+                new() { PlayerName="Sadeera Samarawickrama", Dismissal="lbw b Mohammed Siraj", Runs=0, Balls=2 },
+                new() { PlayerName="Charith Asalanka", Dismissal="c Ishan Kishan b Mohammed Siraj", Runs=0, Balls=1 },
+                new() { PlayerName="Dhananjaya de Silva", Dismissal="c KL Rahul b Mohammed Siraj", Runs=4, Balls=2, Fours=1 },
+                new() { PlayerName="Dasun Shanaka", Dismissal="b Mohammed Siraj", Runs=0, Balls=4 },
+                new() { PlayerName="Dunith Wellalage", Dismissal="c KL Rahul b Hardik Pandya", Runs=8, Balls=21 },
+                new() { PlayerName="Dushan Hemantha", Dismissal="not out", Runs=13, Balls=15, Fours=1, NotOut=true },
+                new() { PlayerName="Pramod Madushan", Dismissal="c Virat Kohli b Hardik Pandya", Runs=1, Balls=6 },
+                new() { PlayerName="Matheesha Pathirana", Dismissal="c Ishan Kishan b Hardik Pandya", Runs=0, Balls=1 }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Jasprit Bumrah", OversInBalls=30, Maidens=1, RunsConceded=23, Wickets=1, Wides=1 },
+                new() { PlayerName="Mohammed Siraj", OversInBalls=42, Maidens=1, RunsConceded=21, Wickets=6, Wides=2 },
+                new() { PlayerName="Hardik Pandya", OversInBalls=14, RunsConceded=3, Wickets=3 },
+                new() { PlayerName="Kuldeep Yadav", OversInBalls=6, RunsConceded=1 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="Ishan Kishan", Dismissal="not out", Runs=23, Balls=18, Fours=3, NotOut=true },
+                new() { PlayerName="Shubman Gill", Dismissal="not out", Runs=27, Balls=19, Fours=6, NotOut=true }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Pramod Madushan", OversInBalls=12, RunsConceded=21 },
+                new() { PlayerName="Matheesha Pathirana", OversInBalls=12, RunsConceded=21 },
+                new() { PlayerName="Dunith Wellalage", OversInBalls=12, RunsConceded=7 },
+                new() { PlayerName="Charith Asalanka", OversInBalls=1, RunsConceded=1 }
             ]
         },
             LevelNumber = 11,
