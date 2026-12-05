@@ -422,9 +422,13 @@ public sealed class MainForm : Form
         var generatedQuestion = _questions.Create(phaseDifficulty);
         string phaseLabel = battingAdvantage ? "BATTING POWERPLAY" :
             bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
-        int nextBatterIndex = Math.Min(_match.Wickets + 2, _configuration.PlayingXIA.Count - 1);
-        string nextBatter = _configuration.PlayingXIA.Count == 11
-            ? _configuration.PlayingXIA[nextBatterIndex].Name
+        // Use the batting side's selected Playing XI, including when Team B is chasing.
+        IReadOnlyList<Player> currentBattingOrder = _currentBattingTeam == _configuration.TeamA
+            ? _configuration.PlayingXIA
+            : _configuration.PlayingXIB;
+        int nextBatterIndex = Math.Min(_match.Wickets + 2, currentBattingOrder.Count - 1);
+        string nextBatter = currentBattingOrder.Count == 11
+            ? currentBattingOrder[nextBatterIndex].Name
             : "Not selected";
         _currentPhaseDescription = $"{phaseLabel} • {phaseDifficulty} questions • Next in: {nextBatter}";
         _correctAnswer = generatedQuestion.Answer;
