@@ -92,7 +92,7 @@ public sealed class MatchConditionsForm : Form
         return tabs;
     }
 
-    private static TabPage BuildInningsTab(
+    private TabPage BuildInningsTab(
         string title,
         IReadOnlyList<ScenarioPlayerLine> batting,
         IReadOnlyList<ScenarioPlayerLine> bowling)
