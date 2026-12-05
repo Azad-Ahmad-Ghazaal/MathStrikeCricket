@@ -31,10 +31,12 @@ public sealed class HistoricalMatchScorecard
     public string FirstInningsTeam { get; init; } = string.Empty;
     public int FirstInningsRuns { get; init; }
     public int FirstInningsWickets { get; init; }
+    public int FirstInningsExtras { get; init; }
     public string FirstInningsOvers { get; init; } = string.Empty;
     public string SecondInningsTeam { get; init; } = string.Empty;
     public int SecondInningsRuns { get; init; }
     public int SecondInningsWickets { get; init; }
+    public int SecondInningsExtras { get; init; }
     public string SecondInningsOvers { get; init; } = string.Empty;
     public string Result { get; init; } = string.Empty;
     public string OfficialScorecardUrl { get; init; } = string.Empty;
@@ -59,6 +61,15 @@ public sealed class HistoricalMatchScorecard
             !Uri.TryCreate(CrossCheckUrl, UriKind.Absolute, out _))
             throw new InvalidOperationException("Historical scorecard summary is incomplete or invalid.");
 
+        if (FirstInningsExtras < 0 || SecondInningsExtras < 0 ||
+            FirstInningsBatting.Sum(line => line.Runs) + FirstInningsExtras != FirstInningsRuns ||
+            SecondInningsBatting.Sum(line => line.Runs) + SecondInningsExtras != SecondInningsRuns)
+            throw new InvalidOperationException("Batter runs plus extras must equal the innings total.");
+
+        if (FirstInningsBowling.Sum(line => line.OversInBalls) != ParseOvers(FirstInningsOvers) ||
+            SecondInningsBowling.Sum(line => line.OversInBalls) != ParseOvers(SecondInningsOvers))
+            throw new InvalidOperationException("Bowling legal-ball totals must match the innings overs.");
+
         if (FirstInningsBatting.Count == 0 || SecondInningsBatting.Count == 0 ||
             FirstInningsBowling.Count == 0 || SecondInningsBowling.Count == 0)
             throw new InvalidOperationException("Both innings need batting and bowling scorecard rows.");
@@ -66,6 +77,15 @@ public sealed class HistoricalMatchScorecard
         if (FirstInningsBatting.Any(IsInvalidBatter) || SecondInningsBatting.Any(IsInvalidBatter) ||
             FirstInningsBowling.Any(IsInvalidBowler) || SecondInningsBowling.Any(IsInvalidBowler))
             throw new InvalidOperationException("A scorecard row contains invalid player statistics.");
+    }
+
+    private static int ParseOvers(string overs)
+    {
+        string[] parts = overs.Split('.');
+        if (parts.Length != 2 || !int.TryParse(parts[0], out int completeOvers) ||
+            !int.TryParse(parts[1], out int balls) || completeOvers < 0 || balls is < 0 or > 5)
+            throw new InvalidOperationException("Overs must use cricket notation, such as 19.3.");
+        return completeOvers * 6 + balls;
     }
 
     private static bool IsInvalidBatter(HistoricalBatterLine line) =>
