@@ -33,7 +33,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.T20I,
             TeamA = "India",
             TeamB = "Pakistan",
-            HistoricalResult = "Final match identity recorded; scorecard verification pending"
+            HistoricalResult = "India won by 5 wickets",
+            ScorecardSource = "https://www.pcb.com.pk/acc-mens-t20-asia-cup-2025/match/36280.html",
+            ScorecardVerified = true
         },
         new()
         {
