@@ -1,0 +1,33 @@
+name: MathStrike Cricket Scoring Tests
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - ".github/workflows/scoring-tests.yml"
+  pull_request:
+    branches: [development]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - ".github/workflows/scoring-tests.yml"
+
+jobs:
+  scoring-tests:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore test dependencies
+        run: dotnet restore tests/MathStrikeCricket.Tests/MathStrikeCricket.Tests.csproj
+
+      - name: Run scoring tests
+        run: dotnet test tests/MathStrikeCricket.Tests/MathStrikeCricket.Tests.csproj --configuration Release --no-restore
