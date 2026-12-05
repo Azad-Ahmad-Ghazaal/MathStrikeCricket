@@ -57,7 +57,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.ODI,
             TeamA = "Pakistan",
             TeamB = "England",
-            HistoricalResult = "Pakistan won the final"
+            HistoricalResult = "Pakistan won the final",
+            ScorecardSource = "https://www.pcb.com.pk/benson-and-hedges-world-cup-199192/match/4684.html",
+            ScorecardVerified = true
         },
         new()
         {
