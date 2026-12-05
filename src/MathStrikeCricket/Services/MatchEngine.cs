@@ -3,8 +3,8 @@ using MathStrikeCricket.Models;
 namespace MathStrikeCricket.Services;
 
 /// <summary>
-/// Tracks one innings and enforces the basic limited-overs scoring rules.
-/// Every attempted delivery consumes one legal ball in this first game version.
+/// Tracks one innings and enforces limited-overs scoring rules.
+/// Legal deliveries consume a ball; wides and no-balls add extras without doing so.
 /// </summary>
 public sealed class MatchEngine
 {
