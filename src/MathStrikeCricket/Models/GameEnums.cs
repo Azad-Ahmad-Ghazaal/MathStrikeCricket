@@ -18,6 +18,33 @@ public enum ShotType
     Power
 }
 
+/// <summary>Identifies the cricket scoring outcome a maths question can unlock.</summary>
+public enum QuestionShotType
+{
+    Single,
+    Double,
+    Four,
+    Six
+}
+
+/// <summary>School subject or question bank used to create a maths challenge.</summary>
+public enum MathSubject
+{
+    Mixed,
+    Mathematics11,
+    Mathematics12,
+    Algebra,
+    Trigonometry,
+    PhysicsNumericals
+}
+
+/// <summary>Question complexity is separate from the cricket shot value.</summary>
+public enum QuestionDifficulty
+{
+    Basic,
+    Advanced
+}
+
 /// <summary>Match state keeps the user interface on the correct stage.</summary>
 public enum MatchStage
 {
