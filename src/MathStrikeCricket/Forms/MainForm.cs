@@ -608,6 +608,10 @@ public sealed class MainForm : Form
     {
         if (_match is null) return;
 
+        // Keep the live match engine and detailed player scorecard in sync.
+        if (_scorecard is not null && !_scorecard.Matches(_match))
+            _status.Text = "SCORING SYNC WARNING: innings total and player scorecard do not match.";
+
         _score.Text =
             $"{_match.Runs}/{_match.Wickets}  |  Overs {_match.OversText}  |  RR {_match.RunRate}  |  Extras {_match.Extras}";
         _battersAtCrease.Text = _scorecard is null
