@@ -14,6 +14,9 @@ public sealed class ScenarioPlayerLine
     public int Sixes { get; init; }
     public int OversInBalls { get; init; }
     public int RunsConceded { get; init; }
+    public int Maidens { get; init; }
+    public int Wides { get; init; }
+    public int NoBalls { get; init; }
     public int Wickets { get; init; }
     public bool IsOut { get; init; }
     public bool IsStriker { get; init; }
