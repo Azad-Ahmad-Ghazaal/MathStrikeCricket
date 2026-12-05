@@ -1,6 +1,30 @@
 namespace MathStrikeCricket.Models;
 
 /// <summary>
+/// Describes one batter's or bowler's recorded statistics in a preset match scenario.
+/// The same model is used by the match-summary and scorecard sections of the form.
+/// </summary>
+public sealed class ScenarioPlayerLine
+{
+    public string PlayerName { get; init; } = string.Empty;
+    public string Role { get; init; } = string.Empty;
+    public int Runs { get; init; }
+    public int Balls { get; init; }
+    public int Fours { get; init; }
+    public int Sixes { get; init; }
+    public int OversInBalls { get; init; }
+    public int RunsConceded { get; init; }
+    public int Wickets { get; init; }
+    public bool IsOut { get; init; }
+    public bool IsStriker { get; init; }
+    public bool IsNonStriker { get; init; }
+    public string Dismissal { get; init; } = "not out";
+
+    public string StrikeRate => Balls == 0 ? "0.00" : (Runs * 100.0 / Balls).ToString("0.00");
+    public string OversText => $"{OversInBalls / 6}.{OversInBalls % 6}";
+}
+
+/// <summary>
 /// Describes a pre-built cricket situation used as one of the game's ten challenge levels.
 /// It is deliberately separate from the WinForms controls so scenarios can be tested and edited as data.
 /// </summary>
@@ -23,6 +47,8 @@ public sealed class MatchScenario
     public int RequiredSingles { get; init; }
     public int RequiredDoubles { get; init; }
     public int NoBallChances { get; init; }
+    public IReadOnlyList<ScenarioPlayerLine> BattingScorecard { get; init; } = [];
+    public IReadOnlyList<ScenarioPlayerLine> BowlingScorecard { get; init; } = [];
     public IReadOnlyList<ShotRequirement> ShotRequirements { get; init; } = [];
     public QuestionChallengeSettings Questions { get; init; } = new();
 
@@ -49,6 +75,9 @@ public sealed class MatchScenario
             throw new InvalidOperationException("The current over position is invalid.");
         if (NoBallChances < 0)
             throw new InvalidOperationException("No-ball chances cannot be negative.");
+        if (BattingScorecard.Any(line => string.IsNullOrWhiteSpace(line.PlayerName)) ||
+            BowlingScorecard.Any(line => string.IsNullOrWhiteSpace(line.PlayerName)))
+            throw new InvalidOperationException("Every scorecard entry needs a player name.");
 
         Questions.Validate();
 
