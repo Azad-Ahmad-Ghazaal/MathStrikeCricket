@@ -124,8 +124,7 @@ public static class MatchLevelCatalog
             TeamA = "India",
             TeamB = "Sri Lanka",
             HistoricalResult = "India won the final"
-        }
-        ,
+        },
         new()
         {
             LevelNumber = 11,
