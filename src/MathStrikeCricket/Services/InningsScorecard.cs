@@ -91,6 +91,20 @@ public sealed class InningsScorecard
     public int NoBalls { get; private set; }
     public int Wides { get; private set; }
     public int TotalExtras => Byes + LegByes + NoBalls + Wides;
+
+    // Team total is batter runs plus all extras; wickets and balls are derived from player figures.
+    public int TotalBatRuns => _batters.Sum(batter => batter.Runs);
+    public int TotalRuns => TotalBatRuns + TotalExtras;
+    public int WicketsLost => _batters.Count(batter => batter.IsOut);
+    public int LegalBallsBowled => _bowlers.Sum(bowler => bowler.LegalBalls);
+
+    /// <summary>Checks that this detailed scorecard agrees with the live innings engine.</summary>
+    public bool Matches(MatchEngine match) =>
+        TotalRuns == match.Runs &&
+        WicketsLost == match.Wickets &&
+        LegalBallsBowled == match.LegalBalls &&
+        TotalExtras == match.Extras;
+
     private readonly int _maximumBallsPerBowler;
 
     public IReadOnlyList<BatterScore> Batters => _batters.AsReadOnly();
@@ -200,7 +214,14 @@ public sealed class InningsScorecard
     /// <summary>Returns readable batting and bowling tables for the innings summary.</summary>
     public string BuildSummary()
     {
-        var lines = new List<string> { "BATTING", "Name                 R   B   4s  6s   SR" };
+        var lines = new List<string>
+        {
+            $"INNINGS TOTAL: {TotalRuns}/{WicketsLost}  ({LegalBallsBowled / 6}.{LegalBallsBowled % 6} overs)",
+            $"BATTER RUNS: {TotalBatRuns}  |  EXTRAS: {TotalExtras}",
+            "",
+            "BATTING",
+            "Name                 R   B   4s  6s   SR"
+        };
         lines.AddRange(_batters.Select(batter =>
             $"{batter.Player.Name,-20} {batter.Runs,3} {batter.BallsFaced,3} {batter.Fours,3} {batter.Sixes,3} {batter.StrikeRate,6}  {batter.Dismissal}"));
         lines.Add($"Extras: {TotalExtras} (B {Byes}, LB {LegByes}, NB {NoBalls}, W {Wides})");
