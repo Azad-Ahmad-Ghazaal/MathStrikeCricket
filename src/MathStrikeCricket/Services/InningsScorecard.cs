@@ -240,7 +240,7 @@ public sealed class InningsScorecard
         lines.Add("");
         lines.Add("BOWLING");
         lines.Add("Name                 O      R   W   Econ");
-        lines.AddRange(_bowlers.Where(bowler => bowler.LegalBalls > 0).Select(bowler =>
+        lines.AddRange(_bowlers.Where(bowler => bowler.LegalBalls > 0 || bowler.RunsConceded > 0 || bowler.Wickets > 0).Select(bowler =>
             $"{bowler.Player.Name,-20} {bowler.OversText,4} {bowler.RunsConceded,5} {bowler.Wickets,3} {bowler.Economy,7}"));
         if (Striker is not null || NonStriker is not null)
             lines.Add($"At crease: {Striker?.Player.Name ?? "—"}* / {NonStriker?.Player.Name ?? "—"}");
