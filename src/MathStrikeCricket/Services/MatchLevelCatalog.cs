@@ -122,7 +122,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.ODI,
             TeamA = "Australia",
             TeamB = "India",
-            HistoricalResult = "Australia won the final"
+            HistoricalResult = "Australia won by 6 wickets",
+            ScorecardSource = "https://www.pcb.com.pk/icc-world-cup-2023/match/34931.html",
+            ScorecardVerified = true
         },
         new()
         {
