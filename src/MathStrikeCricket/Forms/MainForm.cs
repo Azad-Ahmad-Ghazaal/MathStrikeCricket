@@ -14,6 +14,8 @@ public sealed class MainForm : Form
     private readonly QuestionGenerator _questions = new();
     private MatchEngine? _match;
     private InningsScorecard? _scorecard;
+    // DeliveryRules owns limited no-ball chances and the free-hit state for each innings.
+    private DeliveryRules _deliveryRules = new(2);
     private string _firstInningsScorecardText = string.Empty;
     private MatchConfiguration _configuration = new();
 
@@ -52,6 +54,8 @@ public sealed class MainForm : Form
     private readonly Button _submit = new();
     private readonly ComboBox _shot = new();
     private readonly Button _playShot = new();
+    private readonly Button _noBall = new();
+    private readonly Button _wide = new();
     private readonly Panel _content = new();
 
     public MainForm()
@@ -286,6 +290,7 @@ public sealed class MainForm : Form
             .ToList();
         if (bowlingOptions.Count == 0) bowlingOptions = bowlingOrder.ToList();
         _scorecard = new InningsScorecard(battingOrder, bowlingOptions, _configuration.OversPerInnings);
+        _deliveryRules = new DeliveryRules(2); // Each innings starts with two available no-ball events.
 
         // A positive target activates early completion when the chase is successful.
         if (_isSecondInnings)
@@ -395,6 +400,21 @@ public sealed class MainForm : Form
         _status.ForeColor = Color.FromArgb(35, 112, 145);
         panel.Controls.Add(_status);
 
+        // These controls let the bowling side trigger extras; they never use a legal ball.
+        _noBall.SetBounds(180, 660, 210, 42);
+        _noBall.Text = "BOWLER NO-BALL";
+        StyleButton(_noBall);
+        _noBall.Click -= NoBallButtonClick;
+        _noBall.Click += NoBallButtonClick;
+        panel.Controls.Add(_noBall);
+
+        _wide.SetBounds(410, 660, 200, 42);
+        _wide.Text = "BOWLER WIDE";
+        StyleButton(_wide);
+        _wide.Click -= WideButtonClick;
+        _wide.Click += WideButtonClick;
+        panel.Controls.Add(_wide);
+
         _content.Controls.Add(panel);
         UpdateScore();
         NextQuestion();
@@ -442,6 +462,8 @@ public sealed class MainForm : Form
         UpdateTimerLabel();
         _timer.Start();
         _status.Text = $"{_currentPhaseDescription} • Solve before the timer ends.";
+        _noBall.Enabled = _deliveryRules.NoBallsRemaining > 0;
+        _wide.Enabled = true;
         _answer.Focus();
     }
 
@@ -469,6 +491,8 @@ public sealed class MainForm : Form
         _answer.Enabled = false;
         _submit.Enabled = false;
 
+        _noBall.Enabled = false;
+        _wide.Enabled = false;
         if (entered == _correctAnswer)
         {
             _status.Text = "Correct! Choose your shot.";
@@ -477,9 +501,20 @@ public sealed class MainForm : Form
         }
         else
         {
-            _status.Text = $"Incorrect. The answer was {_correctAnswer}. WICKET!";
-            _match.AddWicket();
-            _scorecard?.RecordWicket("maths mistake");
+            bool wasFreeHit = _deliveryRules.ConsumeFreeHit();
+            if (wasFreeHit)
+            {
+                // A wrong answer on a free hit is a dot ball, never a wicket.
+                _match.AddDotBall();
+                _scorecard?.RecordDotBall();
+                _status.Text = $"Incorrect. The answer was {_correctAnswer}. FREE HIT: no wicket.";
+            }
+            else
+            {
+                _status.Text = $"Incorrect. The answer was {_correctAnswer}. WICKET!";
+                _match.AddWicket();
+                _scorecard?.RecordWicket("maths mistake");
+            }
             UpdateScore();
             NextQuestion();
         }
@@ -494,10 +529,17 @@ public sealed class MainForm : Form
 
         // Batter and bowler skill ratings influence shot success and wicket risk.
         ShotOutcome outcome = ShotResolver.Resolve(shot, _scorecard?.Striker, _scorecard?.CurrentBowler);
-        if (outcome.IsWicket)
+        bool wasFreeHit = _deliveryRules.ConsumeFreeHit();
+        if (outcome.IsWicket && !wasFreeHit)
         {
             _match.AddWicket();
             _scorecard?.RecordWicket("failed shot");
+        }
+        else if (outcome.IsWicket)
+        {
+            // A failed shot on a free hit cannot dismiss the batter; it becomes a dot ball.
+            _match.AddDotBall();
+            _scorecard?.RecordDotBall();
         }
         else
         {
@@ -519,11 +561,44 @@ public sealed class MainForm : Form
         if (_secondsLeft > 0) return;
 
         _timer.Stop();
+        _deliveryRules.ConsumeFreeHit();
         _match.AddDotBall();
         _scorecard?.RecordDotBall();
         _status.Text = "Time is up! Dot ball.";
         UpdateScore();
         NextQuestion();
+    }
+
+    /// <summary>Registers a no-ball extra and makes the next delivery a free hit.</summary>
+    private void NoBallButtonClick(object? sender, EventArgs e)
+    {
+        if (_match is null || _inningsFinished || !_noBall.Enabled) return;
+        _timer.Stop();
+        if (!_deliveryRules.TryRegisterNoBall())
+        {
+            _status.Text = "No no-ball chances remain in this innings.";
+            _noBall.Enabled = false;
+            return;
+        }
+
+        _match.AddNoBall();
+        _scorecard?.RecordNoBall();
+        _status.Text = "NO-BALL! +1 extra run. The next delivery is a FREE HIT.";
+        UpdateScore();
+        NextQuestion();
+    }
+
+    /// <summary>Registers a wide extra and repeats the same question because no legal ball was bowled.</summary>
+    private void WideButtonClick(object? sender, EventArgs e)
+    {
+        if (_match is null || _inningsFinished || !_wide.Enabled) return;
+        _match.AddWide();
+        _scorecard?.RecordWide();
+        _status.Text = "WIDE! +1 extra run. The delivery does not count; try this question again.";
+        UpdateScore();
+        _secondsLeft = _configuration.QuestionTimeSeconds;
+        UpdateTimerLabel();
+        _timer.Start();
     }
 
     private void UpdateTimerLabel() =>
@@ -534,7 +609,7 @@ public sealed class MainForm : Form
         if (_match is null) return;
 
         _score.Text =
-            $"{_match.Runs}/{_match.Wickets}  |  Overs {_match.OversText}  |  RR {_match.RunRate}";
+            $"{_match.Runs}/{_match.Wickets}  |  Overs {_match.OversText}  |  RR {_match.RunRate}  |  Extras {_match.Extras}";
         _battersAtCrease.Text = _scorecard is null
             ? string.Empty
             : $"STRIKER: {_scorecard.Striker?.Player.Name ?? "All out"}  |  NON-STRIKER: {_scorecard.NonStriker?.Player.Name ?? "—"}  |  BOWLER: {_scorecard.CurrentBowler?.Player.Name ?? "—"}";
