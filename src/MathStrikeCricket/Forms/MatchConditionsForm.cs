@@ -47,7 +47,8 @@ public sealed class MatchConditionsForm : Form
         });
         header.Controls.Add(new Label
         {
-            Text = $"{_scenario.Tournament}  •  {_scenario.MatchYear}  •  {_scenario.BattingTeamName} batting against {_scenario.BowlingTeamName}",
+            Text = $"{_scenario.Tournament}  •  {_scenario.MatchYear}  •  {_scenario.BattingTeamName} batting against {_scenario.BowlingTeamName}" +
+                   (string.IsNullOrWhiteSpace(_scenario.HistoricalResult) ? string.Empty : $"  •  {_scenario.HistoricalResult}"),
             Dock = DockStyle.Bottom,
             Height = 25,
             ForeColor = Color.FromArgb(75, 91, 105)
@@ -187,8 +188,10 @@ public sealed class MatchConditionsForm : Form
 
         if (players.Count == 0)
         {
-            grid.Rows.Add("Scorecard data not set", batting ? "—" : "—",
-                batting ? "—" : "—", batting ? "—" : "—");
+            if (batting)
+                grid.Rows.Add("Scorecard data not set", "—", "—", "—", "—", "—", "—");
+            else
+                grid.Rows.Add("Scorecard data not set", "—", "—", "—");
         }
 
         panel.Controls.Add(grid);
