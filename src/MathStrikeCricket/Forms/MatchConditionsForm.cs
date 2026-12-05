@@ -201,8 +201,11 @@ public sealed class MatchConditionsForm : Form
         {
             grid.Columns.Add("player", "Bowler");
             grid.Columns.Add("overs", "Overs");
+            grid.Columns.Add("maidens", "M");
             grid.Columns.Add("runs", "Runs");
             grid.Columns.Add("wickets", "W");
+            grid.Columns.Add("wides", "Wd");
+            grid.Columns.Add("noballs", "Nb");
         }
 
         foreach (ScenarioPlayerLine player in players)
@@ -211,7 +214,7 @@ public sealed class MatchConditionsForm : Form
                 grid.Rows.Add(player.PlayerName, player.Runs, player.Balls, player.Fours, player.Sixes,
                     player.StrikeRate, player.IsOut ? player.Dismissal : "not out");
             else
-                grid.Rows.Add(player.PlayerName, player.OversText, player.RunsConceded, player.Wickets);
+                grid.Rows.Add(player.PlayerName, player.OversText, player.Maidens, player.RunsConceded, player.Wickets, player.Wides, player.NoBalls);
         }
 
         if (players.Count == 0)
@@ -219,7 +222,7 @@ public sealed class MatchConditionsForm : Form
             if (batting)
                 grid.Rows.Add("Scorecard data not set", "—", "—", "—", "—", "—", "—");
             else
-                grid.Rows.Add("Scorecard data not set", "—", "—", "—");
+                grid.Rows.Add("Scorecard data not set", "—", "—", "—", "—", "—", "—");
         }
 
         panel.Controls.Add(grid);
