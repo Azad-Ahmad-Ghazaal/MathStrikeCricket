@@ -165,6 +165,46 @@ public sealed class ScoringRulesTests
     }
 
     [Fact]
+    public void TenWickets_EndTheInnings_AndScorecardMatchesEngine()
+    {
+        var match = new MatchEngine(2);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1"), NewPlayer("Bowler 2") },
+            2);
+
+        for (int wicket = 0; wicket < 10; wicket++)
+        {
+            match.AddWicket();
+            scorecard.RecordWicket();
+        }
+
+        Assert.True(match.IsComplete);
+        Assert.Equal(10, match.Wickets);
+        Assert.Equal(10, scorecard.WicketsLost);
+        Assert.Equal(10, match.LegalBalls);
+        Assert.Equal(10, scorecard.LegalBallsBowled);
+        Assert.True(scorecard.Matches(match));
+        Assert.Null(scorecard.Striker);
+    }
+
+    [Fact]
+    public void ReachingChaseTarget_CompletesInnings_AndRejectsFurtherRuns()
+    {
+        var match = new MatchEngine(5) { Target = 4 };
+
+        match.AddRuns(4);
+        match.AddRuns(6);
+        match.AddWide();
+
+        Assert.True(match.IsComplete);
+        Assert.Equal(4, match.Runs);
+        Assert.Equal(1, match.LegalBalls);
+        Assert.Equal(0, match.Wides);
+        Assert.Equal(0, match.BallsRemaining);
+    }
+
+    [Fact]
     public void MatchEngine_StopsAcceptingDeliveriesAfterOversComplete()
     {
         var match = new MatchEngine(1);
