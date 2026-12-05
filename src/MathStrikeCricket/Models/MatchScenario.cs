@@ -54,6 +54,7 @@ public sealed class MatchScenario
     public int FirstInningsRuns { get; init; }
     public int FirstInningsWickets { get; init; }
     public int FirstInningsExtras { get; init; }
+    public int SecondInningsExtras { get; init; }
     public string FirstInningsOvers { get; init; } = string.Empty;
     public IReadOnlyList<ScenarioPlayerLine> FirstInningsBattingScorecard { get; init; } = [];
     public IReadOnlyList<ScenarioPlayerLine> FirstInningsBowlingScorecard { get; init; } = [];
