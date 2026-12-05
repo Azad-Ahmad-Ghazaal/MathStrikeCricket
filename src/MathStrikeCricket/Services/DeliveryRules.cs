@@ -34,6 +34,14 @@ public sealed class DeliveryRules
         return true;
     }
 
+    /// <summary>Consumes and returns the pending free-hit state for the current delivery.</summary>
+    public bool ConsumeFreeHit()
+    {
+        bool wasFreeHit = IsFreeHitPending;
+        IsFreeHitPending = false;
+        return wasFreeHit;
+    }
+
     /// <summary>
     /// Resolves a question attempt. A free-hit delivery still needs a correct answer
     /// to score; a wrong answer or skip cannot dismiss the batter on that delivery.
