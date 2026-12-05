@@ -32,14 +32,14 @@ public sealed class ScoringRulesTests
         Assert.Equal(3, match.Runs);
         Assert.Equal(1, match.NoBalls);
         Assert.Equal(0, match.LegalBalls);
-        Assert.Equal(2, scorecard.TotalRuns);
+        Assert.Equal(3, scorecard.TotalRuns);
         Assert.Equal(2, scorecard.TotalBatRuns);
         Assert.Equal(1, scorecard.TotalExtras);
         Assert.Equal(1, scorecard.Batters[0].BallsFaced);
         Assert.Equal(2, scorecard.Batters[0].Runs);
         Assert.Equal(0, scorecard.LegalBallsBowled);
         Assert.Equal(3, scorecard.Bowlers[0].RunsConceded);
-        Assert.False(scorecard.Matches(match));
+        Assert.True(scorecard.Matches(match));
     }
 
     [Fact]
