@@ -116,11 +116,23 @@ public sealed class InningsScorecard
     public InningsScorecard(IReadOnlyList<Player> battingOrder, IReadOnlyList<Player> bowlingOrder, int oversLimit)
     {
         if (battingOrder.Count != 11 || bowlingOrder.Count == 0)
-            throw new ArgumentException("Both teams must provide exactly eleven players.");
+            throw new ArgumentException("The batting XI must contain eleven players and at least one bowling option.");
 
         _battingOrder = battingOrder.ToList();
-        // Cricket's standard limited-overs cap is one fifth of the innings, rounded up.
-        _maximumBallsPerBowler = Math.Max(6, ((Math.Max(1, oversLimit) + 4) / 5) * 6);
+
+        // A bowler may deliver at most one fifth of the innings, rounded up.
+        int inningsOvers = Math.Max(1, oversLimit);
+        _maximumBallsPerBowler = Math.Max(6, ((inningsOvers + 4) / 5) * 6);
+
+        // Ensure the available bowling group has enough capacity to complete the innings
+        // without forcing any individual bowler beyond the legal over limit.
+        int totalInningsBalls = inningsOvers * 6;
+        int minimumBowlersRequired =
+            (totalInningsBalls + _maximumBallsPerBowler - 1) / _maximumBallsPerBowler;
+        if (bowlingOrder.Count < minimumBowlersRequired)
+            throw new ArgumentException(
+                $"At least {minimumBowlersRequired} bowlers are required for a {inningsOvers}-over innings.");
+
         _bowlers.AddRange(bowlingOrder.Select(player => new BowlerFigures(player)));
         Striker = BringInNextBatter();
         NonStriker = BringInNextBatter();
