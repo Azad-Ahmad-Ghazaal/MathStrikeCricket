@@ -65,18 +65,46 @@ public sealed class MatchConditionsForm : Form
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
         content.RowStyles.Add(new RowStyle(SizeType.Absolute, 132));
-        content.RowStyles.Add(new RowStyle(SizeType.Percent, 58));
-        content.RowStyles.Add(new RowStyle(SizeType.Percent, 42));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 62));
+        content.RowStyles.Add(new RowStyle(SizeType.Percent, 38));
 
         content.Controls.Add(BuildSituationPanel(), 0, 0);
         content.SetColumnSpan(content.GetControlFromPosition(0, 0)!, 2);
-        content.Controls.Add(BuildScorecardPanel("BATTING SCORECARD", _scenario.BattingScorecard, true), 0, 1);
-        content.Controls.Add(BuildScorecardPanel("BOWLING SCORECARD", _scenario.BowlingScorecard, false), 1, 1);
+        content.Controls.Add(BuildInningsTabs(), 0, 1);
+        content.SetColumnSpan(content.GetControlFromPosition(0, 1)!, 2);
         content.Controls.Add(BuildShotRequirementsPanel(), 0, 2);
         content.Controls.Add(BuildQuestionPanel(), 1, 2);
 
         Controls.Add(content);
         Controls.Add(header);
+    }
+
+    /// <summary>Shows both historical innings in separate tabs, each with batting and bowling figures.</summary>
+    private Control BuildInningsTabs()
+    {
+        var tabs = new TabControl { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 9F) };
+        tabs.TabPages.Add(BuildInningsTab(
+            $"FIRST INNINGS  •  {_scenario.FirstInningsRuns}/{_scenario.FirstInningsWickets}  •  {_scenario.FirstInningsOvers} overs  •  Extras {_scenario.FirstInningsExtras}",
+            _scenario.FirstInningsBattingScorecard, _scenario.FirstInningsBowlingScorecard));
+        tabs.TabPages.Add(BuildInningsTab(
+            $"CHASE INNINGS  •  {_scenario.CurrentRuns}/{_scenario.CurrentWickets}  •  {_scenario.CompletedOvers}.{_scenario.BallsInCurrentOver} overs",
+            _scenario.BattingScorecard, _scenario.BowlingScorecard));
+        return tabs;
+    }
+
+    private static TabPage BuildInningsTab(
+        string title,
+        IReadOnlyList<ScenarioPlayerLine> batting,
+        IReadOnlyList<ScenarioPlayerLine> bowling)
+    {
+        var page = new TabPage(title) { BackColor = Color.FromArgb(239, 246, 250), Padding = new Padding(5) };
+        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = page.BackColor };
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 58));
+        layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 42));
+        layout.Controls.Add(BuildScorecardPanel("BATTING SCORECARD", batting, true), 0, 0);
+        layout.Controls.Add(BuildScorecardPanel("BOWLING SCORECARD", bowling, false), 1, 0);
+        page.Controls.Add(layout);
+        return page;
     }
 
     private Control BuildSituationPanel()
