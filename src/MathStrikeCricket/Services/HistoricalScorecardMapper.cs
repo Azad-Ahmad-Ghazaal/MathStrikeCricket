@@ -32,6 +32,9 @@ public static class HistoricalScorecardMapper
             Role = "Bowler",
             OversInBalls = bowler.OversInBalls,
             RunsConceded = bowler.RunsConceded,
+            Maidens = bowler.Maidens,
+            Wides = bowler.Wides,
+            NoBalls = bowler.NoBalls,
             Wickets = bowler.Wickets
         }).ToList();
     }
