@@ -109,7 +109,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.T20I,
             TeamA = "Sri Lanka",
             TeamB = "Pakistan",
-            HistoricalResult = "Sri Lanka won the final"
+            HistoricalResult = "Sri Lanka won by 23 runs",
+            ScorecardSource = "https://www.pcb.com.pk/asia-cup-2022/match/34029.html",
+            ScorecardVerified = true
         },
         new()
         {
