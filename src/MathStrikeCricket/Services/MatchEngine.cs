@@ -56,6 +56,16 @@ public sealed class MatchEngine
         LegalBalls++;
     }
 
+    /// <summary>
+    /// Awards the one-run no-ball penalty without consuming a legal delivery.
+    /// The following delivery's free-hit state is managed by DeliveryRules.
+    /// </summary>
+    public void AddNoBall()
+    {
+        if (IsComplete) return;
+        Runs++;
+    }
+
     public void AddDotBall()
     {
         if (IsComplete) return;
