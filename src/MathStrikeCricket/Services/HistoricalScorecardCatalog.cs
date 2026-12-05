@@ -210,6 +210,57 @@ public static class HistoricalScorecardCatalog
         },
         new()
         {
+            LevelNumber = 6,
+            FirstInningsTeam = "India", FirstInningsRuns = 176, FirstInningsWickets = 7, FirstInningsExtras = 7, FirstInningsOvers = "20.0",
+            SecondInningsTeam = "South Africa", SecondInningsRuns = 169, SecondInningsWickets = 8, SecondInningsExtras = 9, SecondInningsOvers = "20.0",
+            Result = "India won by 7 runs",
+            OfficialScorecardUrl = "https://www.bcci.tv/matches/0aaa903c-1b4e-4647-b739-bdfa695798f4/south-africa-vs-india/scorecard",
+            CrossCheckUrl = "https://mlb.cricbuzz.com/live-cricket-scorecard/87878/icc-mens-t20-world-cup-2024-final",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Rohit Sharma", Dismissal="c Heinrich Klaasen b Keshav Maharaj", Runs=9, Balls=5, Fours=2 },
+                new() { PlayerName="Virat Kohli", Dismissal="c Kagiso Rabada b Marco Jansen", Runs=76, Balls=59, Fours=6, Sixes=2 },
+                new() { PlayerName="Rishabh Pant", Dismissal="c Quinton de Kock b Keshav Maharaj", Runs=0, Balls=2 },
+                new() { PlayerName="Suryakumar Yadav", Dismissal="c Heinrich Klaasen b Kagiso Rabada", Runs=3, Balls=4 },
+                new() { PlayerName="Axar Patel", Dismissal="run out (Quinton de Kock)", Runs=47, Balls=31, Fours=1, Sixes=4 },
+                new() { PlayerName="Shivam Dube", Dismissal="c David Miller b Anrich Nortje", Runs=27, Balls=16, Fours=3, Sixes=1 },
+                new() { PlayerName="Hardik Pandya", Dismissal="not out", Runs=5, Balls=2, Fours=1, NotOut=true },
+                new() { PlayerName="Ravindra Jadeja", Dismissal="c Keshav Maharaj b Anrich Nortje", Runs=2, Balls=2, NotOut=false }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Marco Jansen", OversInBalls=24, RunsConceded=49, Wickets=1, Wides=1, NoBalls=1 },
+                new() { PlayerName="Keshav Maharaj", OversInBalls=18, RunsConceded=23, Wickets=2 },
+                new() { PlayerName="Kagiso Rabada", OversInBalls=24, RunsConceded=36, Wickets=1, Wides=2 },
+                new() { PlayerName="Aiden Markram", OversInBalls=12, RunsConceded=16 },
+                new() { PlayerName="Anrich Nortje", OversInBalls=24, RunsConceded=26, Wickets=2, Wides=2 },
+                new() { PlayerName="Tabraiz Shamsi", OversInBalls=18, RunsConceded=26, Wides=1 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="Reeza Hendricks", Dismissal="b Jasprit Bumrah", Runs=4, Balls=5, Fours=1 },
+                new() { PlayerName="Quinton de Kock", Dismissal="c Kuldeep Yadav b Arshdeep Singh", Runs=39, Balls=31, Fours=4, Sixes=1 },
+                new() { PlayerName="Aiden Markram", Dismissal="c Rishabh Pant b Arshdeep Singh", Runs=4, Balls=5, Fours=1 },
+                new() { PlayerName="Tristan Stubbs", Dismissal="b Axar Patel", Runs=31, Balls=21, Fours=3, Sixes=1 },
+                new() { PlayerName="Heinrich Klaasen", Dismissal="c Rishabh Pant b Hardik Pandya", Runs=52, Balls=27, Fours=2, Sixes=5 },
+                new() { PlayerName="David Miller", Dismissal="c Suryakumar Yadav b Hardik Pandya", Runs=21, Balls=17, Fours=1, Sixes=1 },
+                new() { PlayerName="Marco Jansen", Dismissal="b Jasprit Bumrah", Runs=2, Balls=4 },
+                new() { PlayerName="Keshav Maharaj", Dismissal="not out", Runs=2, Balls=7, NotOut=true },
+                new() { PlayerName="Kagiso Rabada", Dismissal="c Suryakumar Yadav b Hardik Pandya", Runs=4, Balls=3, Fours=1 },
+                new() { PlayerName="Anrich Nortje", Dismissal="not out", Runs=1, Balls=1, NotOut=true }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Arshdeep Singh", OversInBalls=24, RunsConceded=20, Wickets=2 },
+                new() { PlayerName="Jasprit Bumrah", OversInBalls=24, RunsConceded=18, Wickets=2 },
+                new() { PlayerName="Axar Patel", OversInBalls=24, RunsConceded=49, Wickets=1, Wides=2 },
+                new() { PlayerName="Kuldeep Yadav", OversInBalls=24, RunsConceded=45 },
+                new() { PlayerName="Hardik Pandya", OversInBalls=18, RunsConceded=20, Wickets=3, Wides=1, NoBalls=1 },
+                new() { PlayerName="Ravindra Jadeja", OversInBalls=6, RunsConceded=12 }
+            ]
+        },
+        new()
+        {
             LevelNumber = 11,
             FirstInningsTeam = "India", FirstInningsRuns = 151, FirstInningsWickets = 7, FirstInningsExtras = 12, FirstInningsOvers = "20.0",
             SecondInningsTeam = "Pakistan", SecondInningsRuns = 152, SecondInningsWickets = 0, SecondInningsExtras = 5, SecondInningsOvers = "17.5",
