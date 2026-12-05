@@ -261,6 +261,57 @@ public static class HistoricalScorecardCatalog
         },
         new()
         {
+            LevelNumber = 7,
+            FirstInningsTeam = "New Zealand", FirstInningsRuns = 251, FirstInningsWickets = 7, FirstInningsExtras = 16, FirstInningsOvers = "50.0",
+            SecondInningsTeam = "India", SecondInningsRuns = 254, SecondInningsWickets = 6, SecondInningsExtras = 8, SecondInningsOvers = "49.0",
+            Result = "India won by 4 wickets",
+            OfficialScorecardUrl = "https://www.icc-cricket.com/tournaments/champions-trophy-2025/matches/255197/india-vs-new-zealand?appview=true",
+            CrossCheckUrl = "https://www.cricbuzz.com/live-cricket-scorecard/112469/icc-champions-trophy-2025-final",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Will Young", Dismissal="lbw b Varun Chakravarthy", Runs=15, Balls=23, Fours=2 },
+                new() { PlayerName="Rachin Ravindra", Dismissal="b Kuldeep Yadav", Runs=37, Balls=29, Fours=4, Sixes=1 },
+                new() { PlayerName="Kane Williamson", Dismissal="c and b Kuldeep Yadav", Runs=11, Balls=14, Fours=1 },
+                new() { PlayerName="Daryl Mitchell", Dismissal="c Rohit Sharma b Mohammad Shami", Runs=63, Balls=101, Fours=3 },
+                new() { PlayerName="Tom Latham", Dismissal="lbw b Ravindra Jadeja", Runs=14, Balls=30 },
+                new() { PlayerName="Glenn Phillips", Dismissal="b Varun Chakravarthy", Runs=34, Balls=52, Fours=2, Sixes=1 },
+                new() { PlayerName="Michael Bracewell", Dismissal="not out", Runs=53, Balls=40, Fours=3, Sixes=2, NotOut=true },
+                new() { PlayerName="Mitchell Santner", Dismissal="run out (Virat Kohli/KL Rahul)", Runs=8, Balls=10, NotOut=false },
+                new() { PlayerName="Nathan Smith", Dismissal="not out", Runs=0, Balls=1, NotOut=true }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Mohammad Shami", OversInBalls=54, RunsConceded=74, Wickets=1, Wides=1 },
+                new() { PlayerName="Hardik Pandya", OversInBalls=18, RunsConceded=30, Wides=3 },
+                new() { PlayerName="Varun Chakravarthy", OversInBalls=60, RunsConceded=45, Wickets=2, Wides=3 },
+                new() { PlayerName="Kuldeep Yadav", OversInBalls=60, RunsConceded=40, Wickets=2, Wides=1 },
+                new() { PlayerName="Axar Patel", OversInBalls=48, RunsConceded=29, Wides=1 },
+                new() { PlayerName="Ravindra Jadeja", OversInBalls=60, RunsConceded=30, Wickets=1 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="Rohit Sharma", Dismissal="st Tom Latham b Rachin Ravindra", Runs=76, Balls=83, Fours=7, Sixes=3 },
+                new() { PlayerName="Shubman Gill", Dismissal="c Glenn Phillips b Mitchell Santner", Runs=31, Balls=50, Sixes=1 },
+                new() { PlayerName="Virat Kohli", Dismissal="lbw b Michael Bracewell", Runs=1, Balls=2 },
+                new() { PlayerName="Shreyas Iyer", Dismissal="c Rachin Ravindra b Mitchell Santner", Runs=48, Balls=62, Fours=2, Sixes=2 },
+                new() { PlayerName="Axar Patel", Dismissal="c Will O'Rourke b Michael Bracewell", Runs=29, Balls=40, Fours=1, Sixes=1 },
+                new() { PlayerName="KL Rahul", Dismissal="not out", Runs=34, Balls=33, Fours=1, Sixes=1, NotOut=true },
+                new() { PlayerName="Hardik Pandya", Dismissal="c and b Kyle Jamieson", Runs=18, Balls=18, Fours=1, Sixes=1 },
+                new() { PlayerName="Ravindra Jadeja", Dismissal="not out", Runs=9, Balls=6, Fours=1, NotOut=true }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Kyle Jamieson", OversInBalls=30, RunsConceded=24, Wickets=1, Wides=1 },
+                new() { PlayerName="Will O'Rourke", OversInBalls=42, RunsConceded=56, Wides=3 },
+                new() { PlayerName="Nathan Smith", OversInBalls=12, RunsConceded=22 },
+                new() { PlayerName="Mitchell Santner", OversInBalls=60, RunsConceded=46, Wickets=2, Wides=1 },
+                new() { PlayerName="Rachin Ravindra", OversInBalls=60, Maidens=1, RunsConceded=47, Wickets=1, Wides=1 },
+                new() { PlayerName="Michael Bracewell", OversInBalls=60, Maidens=1, RunsConceded=28, Wickets=2 },
+                new() { PlayerName="Glenn Phillips", OversInBalls=30, RunsConceded=31 }
+            ]
+        },
+        new()
+        {
             LevelNumber = 11,
             FirstInningsTeam = "India", FirstInningsRuns = 151, FirstInningsWickets = 7, FirstInningsExtras = 12, FirstInningsOvers = "20.0",
             SecondInningsTeam = "Pakistan", SecondInningsRuns = 152, SecondInningsWickets = 0, SecondInningsExtras = 5, SecondInningsOvers = "17.5",
