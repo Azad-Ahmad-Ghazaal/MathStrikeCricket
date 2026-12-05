@@ -10,8 +10,8 @@ public static class HistoricalScorecardCatalog
         new()
         {
             LevelNumber = 1,
-            FirstInningsTeam = "India", FirstInningsRuns = 157, FirstInningsWickets = 5, FirstInningsOvers = "20.0",
-            SecondInningsTeam = "Pakistan", SecondInningsRuns = 152, SecondInningsWickets = 10, SecondInningsOvers = "19.3",
+            FirstInningsTeam = "India", FirstInningsRuns = 157, FirstInningsWickets = 5, FirstInningsExtras = 6, FirstInningsOvers = "20.0",
+            SecondInningsTeam = "Pakistan", SecondInningsRuns = 152, SecondInningsWickets = 10, SecondInningsExtras = 12, SecondInningsOvers = "19.3",
             Result = "India won by 5 runs",
             OfficialScorecardUrl = "https://www.pcb.com.pk/icc-twenty20-world-championship-200708/match/13116.html",
             CrossCheckUrl = "https://www.cricbuzz.com/live-cricket-scorecard/3687/Match",
@@ -61,8 +61,8 @@ public static class HistoricalScorecardCatalog
         new()
         {
             LevelNumber = 3,
-            FirstInningsTeam = "Pakistan", FirstInningsRuns = 338, FirstInningsWickets = 4, FirstInningsOvers = "50.0",
-            SecondInningsTeam = "India", SecondInningsRuns = 158, SecondInningsWickets = 10, SecondInningsOvers = "30.3",
+            FirstInningsTeam = "Pakistan", FirstInningsRuns = 338, FirstInningsWickets = 4, FirstInningsExtras = 25, FirstInningsOvers = "50.0",
+            SecondInningsTeam = "India", SecondInningsRuns = 158, SecondInningsWickets = 10, SecondInningsExtras = 3, SecondInningsOvers = "30.3",
             Result = "Pakistan won by 180 runs",
             OfficialScorecardUrl = "https://www.pcb.com.pk/icc-champions-trophy-2017/match/30189.html",
             CrossCheckUrl = "https://www.cricbuzz.com/live-cricket-scorecard/16714/pak-vs-ind-final-icc-champions-trophy-2017",
