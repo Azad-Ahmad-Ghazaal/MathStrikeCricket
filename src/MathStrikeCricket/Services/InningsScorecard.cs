@@ -27,10 +27,14 @@ public sealed class BatterScore
         if (runs == 6) Sixes++;
     }
 
-    /// <summary>Credits bat runs from a no-ball without adding a ball faced.</summary>
+    /// <summary>
+    /// Records a no-ball faced by the striker. It counts as a ball faced,
+    /// but never as a legal ball in the bowler's over.
+    /// </summary>
     internal void RecordRunsOffNoBall(int runs)
     {
         if (IsOut) return;
+        BallsFaced++;
         Runs += Math.Max(0, runs);
         if (runs == 4) Fours++;
         if (runs == 6) Sixes++;
