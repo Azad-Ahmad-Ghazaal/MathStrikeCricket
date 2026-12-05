@@ -135,7 +135,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.ODI,
             TeamA = "India",
             TeamB = "Sri Lanka",
-            HistoricalResult = "India won the final"
+            HistoricalResult = "India won by 10 wickets",
+            ScorecardSource = "https://www.pcb.com.pk/asia-cup-2023/match/34660.html",
+            ScorecardVerified = true
         },
         new()
         {
