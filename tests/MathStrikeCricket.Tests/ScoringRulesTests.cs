@@ -201,7 +201,7 @@ public sealed class ScoringRulesTests
         Assert.Equal(4, match.Runs);
         Assert.Equal(1, match.LegalBalls);
         Assert.Equal(0, match.Wides);
-        Assert.Equal(0, match.BallsRemaining);
+        Assert.Equal(29, match.BallsRemaining);
     }
 
     [Fact]
