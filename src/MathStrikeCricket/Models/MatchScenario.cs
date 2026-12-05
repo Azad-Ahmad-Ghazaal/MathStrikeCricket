@@ -48,6 +48,12 @@ public sealed class MatchScenario
     public int RequiredSingles { get; init; }
     public int RequiredDoubles { get; init; }
     public int NoBallChances { get; init; }
+    public int FirstInningsRuns { get; init; }
+    public int FirstInningsWickets { get; init; }
+    public int FirstInningsExtras { get; init; }
+    public string FirstInningsOvers { get; init; } = string.Empty;
+    public IReadOnlyList<ScenarioPlayerLine> FirstInningsBattingScorecard { get; init; } = [];
+    public IReadOnlyList<ScenarioPlayerLine> FirstInningsBowlingScorecard { get; init; } = [];
     public IReadOnlyList<ScenarioPlayerLine> BattingScorecard { get; init; } = [];
     public IReadOnlyList<ScenarioPlayerLine> BowlingScorecard { get; init; } = [];
     public IReadOnlyList<ShotRequirement> ShotRequirements { get; init; } = [];
@@ -76,7 +82,11 @@ public sealed class MatchScenario
             throw new InvalidOperationException("The current over position is invalid.");
         if (NoBallChances < 0)
             throw new InvalidOperationException("No-ball chances cannot be negative.");
-        if (BattingScorecard.Any(line => string.IsNullOrWhiteSpace(line.PlayerName)) ||
+        if (FirstInningsRuns < 0 || FirstInningsWickets is < 0 or > 10 || FirstInningsExtras < 0)
+            throw new InvalidOperationException("First innings summary is invalid.");
+        if (FirstInningsBattingScorecard.Any(line => string.IsNullOrWhiteSpace(line.PlayerName)) ||
+            FirstInningsBowlingScorecard.Any(line => string.IsNullOrWhiteSpace(line.PlayerName)) ||
+            BattingScorecard.Any(line => string.IsNullOrWhiteSpace(line.PlayerName)) ||
             BowlingScorecard.Any(line => string.IsNullOrWhiteSpace(line.PlayerName)))
             throw new InvalidOperationException("Every scorecard entry needs a player name.");
 
