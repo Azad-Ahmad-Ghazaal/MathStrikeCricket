@@ -43,6 +43,12 @@ public static class HistoricalScenarioFactory
             CompletedOvers = ballsFaced / 6,
             BallsInCurrentOver = ballsFaced % 6,
             HistoricalResult = scorecard.Result,
+            FirstInningsRuns = scorecard.FirstInningsRuns,
+            FirstInningsWickets = scorecard.FirstInningsWickets,
+            FirstInningsExtras = scorecard.FirstInningsExtras,
+            FirstInningsOvers = scorecard.FirstInningsOvers,
+            FirstInningsBattingScorecard = HistoricalScorecardMapper.MapBatters(scorecard.FirstInningsBatting),
+            FirstInningsBowlingScorecard = HistoricalScorecardMapper.MapBowlers(scorecard.FirstInningsBowling),
             BattingScorecard = HistoricalScorecardMapper.MapBatters(scorecard.SecondInningsBatting),
             BowlingScorecard = HistoricalScorecardMapper.MapBowlers(scorecard.SecondInningsBowling),
             ShotRequirements =
