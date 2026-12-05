@@ -11,6 +11,9 @@ public sealed class MatchEngine
     public int Runs { get; private set; }
     public int Wickets { get; private set; }
     public int LegalBalls { get; private set; }
+    public int NoBalls { get; private set; }
+    public int Wides { get; private set; }
+    public int Extras => NoBalls + Wides;
     public int OversLimit { get; }
     public int Target { get; set; }
 
@@ -57,13 +60,27 @@ public sealed class MatchEngine
     }
 
     /// <summary>
-    /// Awards the one-run no-ball penalty without consuming a legal delivery.
-    /// The following delivery's free-hit state is managed by DeliveryRules.
+    /// Awards the mandatory no-ball extra plus any runs scored from the bat.
+    /// A no-ball is an extra delivery and never consumes a legal ball.
     /// </summary>
-    public void AddNoBall()
+    public void AddNoBall(int batterRuns = 0)
     {
         if (IsComplete) return;
-        Runs++;
+        int batRuns = Math.Max(0, batterRuns);
+        NoBalls++;
+        Runs += 1 + batRuns;
+    }
+
+    /// <summary>
+    /// Adds wide extras without consuming a legal delivery.
+    /// The supplied value is the total wide penalty for this delivery.
+    /// </summary>
+    public void AddWide(int wideRuns = 1)
+    {
+        if (IsComplete) return;
+        int extras = Math.Max(1, wideRuns);
+        Wides += extras;
+        Runs += extras;
     }
 
     public void AddDotBall()
