@@ -60,6 +60,57 @@ public static class HistoricalScorecardCatalog
         },
         new()
         {
+            LevelNumber = 2,
+            FirstInningsTeam = "Pakistan", FirstInningsRuns = 146, FirstInningsWickets = 10, FirstInningsExtras = 7, FirstInningsOvers = "19.1",
+            SecondInningsTeam = "India", SecondInningsRuns = 150, SecondInningsWickets = 5, SecondInningsExtras = 2, SecondInningsOvers = "19.4",
+            Result = "India won by 5 wickets",
+            OfficialScorecardUrl = "https://www.pcb.com.pk/acc-mens-t20-asia-cup-2025/match/36280.html",
+            CrossCheckUrl = "https://www.cricbuzz.com/live-cricket-scorecard/130179/asia-cup-2025-final",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Sahibzada Farhan", Dismissal="c Tilak Varma b Varun Chakaravarthy", Runs=57, Balls=38, Fours=5, Sixes=3 },
+                new() { PlayerName="Fakhar Zaman", Dismissal="c Kuldeep Yadav b Varun Chakaravarthy", Runs=46, Balls=35, Fours=2, Sixes=2 },
+                new() { PlayerName="Saim Ayub", Dismissal="c Jasprit Bumrah b Kuldeep Yadav", Runs=14, Balls=11, Fours=2 },
+                new() { PlayerName="Mohammad Haris", Dismissal="c Rinku Singh b Axar Patel", Runs=0, Balls=2 },
+                new() { PlayerName="Salman Ali Agha", Dismissal="c Sanju Samson b Kuldeep Yadav", Runs=8, Balls=7 },
+                new() { PlayerName="Hussain Talat", Dismissal="c Sanju Samson b Axar Patel", Runs=1, Balls=2 },
+                new() { PlayerName="Mohammad Nawaz", Dismissal="c Rinku Singh b Jasprit Bumrah", Runs=6, Balls=9 },
+                new() { PlayerName="Shaheen Afridi", Dismissal="lbw b Kuldeep Yadav", Runs=0, Balls=3 },
+                new() { PlayerName="Faheem Ashraf", Dismissal="c Tilak Varma b Kuldeep Yadav", Runs=0, Balls=2 },
+                new() { PlayerName="Haris Rauf", Dismissal="b Jasprit Bumrah", Runs=6, Balls=4, Fours=1 },
+                new() { PlayerName="Abrar Ahmed", Dismissal="not out", Runs=1, Balls=2, NotOut=true }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Shivam Dube", OversInBalls=18, RunsConceded=23 },
+                new() { PlayerName="Jasprit Bumrah", OversInBalls=19, RunsConceded=25, Wickets=2 },
+                new() { PlayerName="Varun Chakaravarthy", OversInBalls=24, RunsConceded=30, Wickets=2 },
+                new() { PlayerName="Axar Patel", OversInBalls=24, RunsConceded=26, Wickets=2 },
+                new() { PlayerName="Kuldeep Yadav", OversInBalls=24, RunsConceded=30, Wickets=4, Wides=4 },
+                new() { PlayerName="Tilak Varma", OversInBalls=6, RunsConceded=9 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="Abhishek Sharma", Dismissal="c Haris Rauf b Faheem Ashraf", Runs=5, Balls=6, Fours=1 },
+                new() { PlayerName="Shubman Gill", Dismissal="c Haris Rauf b Faheem Ashraf", Runs=12, Balls=10, Fours=1 },
+                new() { PlayerName="Suryakumar Yadav", Dismissal="c Salman Ali Agha b Shaheen Afridi", Runs=1, Balls=5 },
+                new() { PlayerName="Tilak Varma", Dismissal="not out", Runs=69, Balls=53, Fours=3, Sixes=4, NotOut=true },
+                new() { PlayerName="Sanju Samson", Dismissal="c Sahibzada Farhan b Abrar Ahmed", Runs=24, Balls=21, Fours=2, Sixes=1 },
+                new() { PlayerName="Shivam Dube", Dismissal="c Shaheen Afridi b Faheem Ashraf", Runs=33, Balls=22, Fours=2, Sixes=2 },
+                new() { PlayerName="Rinku Singh", Dismissal="not out", Runs=4, Balls=1, Fours=1, NotOut=true }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Shaheen Afridi", OversInBalls=24, RunsConceded=20, Wickets=1 },
+                new() { PlayerName="Faheem Ashraf", OversInBalls=24, RunsConceded=29, Wickets=3 },
+                new() { PlayerName="Mohammad Nawaz", OversInBalls=6, RunsConceded=6 },
+                new() { PlayerName="Haris Rauf", OversInBalls=22, RunsConceded=50, Wides=1 },
+                new() { PlayerName="Abrar Ahmed", OversInBalls=24, RunsConceded=29, Wickets=1, Wides=1 },
+                new() { PlayerName="Saim Ayub", OversInBalls=18, RunsConceded=16 }
+            ]
+        },
+        new()
+        {
             LevelNumber = 3,
             FirstInningsTeam = "Pakistan", FirstInningsRuns = 338, FirstInningsWickets = 4, FirstInningsExtras = 25, FirstInningsOvers = "50.0",
             SecondInningsTeam = "India", SecondInningsRuns = 158, SecondInningsWickets = 10, SecondInningsExtras = 3, SecondInningsOvers = "30.3",
