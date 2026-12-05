@@ -111,6 +111,57 @@ public static class HistoricalScorecardCatalog
         },
         new()
         {
+            LevelNumber = 4,
+            FirstInningsTeam = "Pakistan", FirstInningsRuns = 249, FirstInningsWickets = 6, FirstInningsExtras = 32, FirstInningsOvers = "50.0",
+            SecondInningsTeam = "England", SecondInningsRuns = 227, SecondInningsWickets = 10, SecondInningsExtras = 24, SecondInningsOvers = "49.2",
+            Result = "Pakistan won by 22 runs",
+            OfficialScorecardUrl = "https://www.pcb.com.pk/benson-and-hedges-world-cup-199192/match/4684.html",
+            CrossCheckUrl = "https://www.cricbuzz.com/live-cricket-scorecard/6802/eng-vs-pak-final-benson-hedges-world-cup-1992",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Aamer Sohail", Dismissal="c Alec Stewart b Derek Pringle", Runs=4, Balls=19 },
+                new() { PlayerName="Ramiz Raja", Dismissal="lbw b Derek Pringle", Runs=8, Balls=26, Fours=1 },
+                new() { PlayerName="Imran Khan", Dismissal="c Richard Illingworth b Ian Botham", Runs=72, Balls=110, Fours=5, Sixes=1 },
+                new() { PlayerName="Javed Miandad", Dismissal="c Ian Botham b Richard Illingworth", Runs=58, Balls=98, Fours=4 },
+                new() { PlayerName="Inzamam-ul-Haq", Dismissal="b Derek Pringle", Runs=42, Balls=35, Fours=4 },
+                new() { PlayerName="Wasim Akram", Dismissal="run out", Runs=33, Balls=19, Fours=4 },
+                new() { PlayerName="Saleem Malik", Dismissal="not out", Runs=0, Balls=1, NotOut=true }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Derek Pringle", OversInBalls=60, Maidens=2, RunsConceded=22, Wickets=3, Wides=3, NoBalls=5 },
+                new() { PlayerName="Chris Lewis", OversInBalls=60, Maidens=2, RunsConceded=52, Wides=1, NoBalls=2 },
+                new() { PlayerName="Ian Botham", OversInBalls=42, RunsConceded=42, Wickets=1 },
+                new() { PlayerName="Phil DeFreitas", OversInBalls=60, Maidens=1, RunsConceded=42, Wides=1 },
+                new() { PlayerName="Richard Illingworth", OversInBalls=60, RunsConceded=50, Wickets=1 },
+                new() { PlayerName="Dermot Reeve", OversInBalls=18, RunsConceded=22, Wides=1 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="Graham Gooch", Dismissal="c Aaqib Javed b Mushtaq Ahmed", Runs=29, Balls=66, Fours=1 },
+                new() { PlayerName="Ian Botham", Dismissal="c Moin Khan b Wasim Akram", Runs=0, Balls=6 },
+                new() { PlayerName="Alec Stewart", Dismissal="c Moin Khan b Aaqib Javed", Runs=7, Balls=16, Fours=1 },
+                new() { PlayerName="Graeme Hick", Dismissal="lbw b Mushtaq Ahmed", Runs=17, Balls=36, Fours=1 },
+                new() { PlayerName="Neil Fairbrother", Dismissal="c Moin Khan b Aaqib Javed", Runs=62, Balls=70, Fours=3 },
+                new() { PlayerName="Allan Lamb", Dismissal="b Wasim Akram", Runs=31, Balls=41, Fours=2 },
+                new() { PlayerName="Chris Lewis", Dismissal="b Wasim Akram", Runs=0, Balls=1 },
+                new() { PlayerName="Dermot Reeve", Dismissal="c Ramiz Raja b Mushtaq Ahmed", Runs=15, Balls=32 },
+                new() { PlayerName="Derek Pringle", Dismissal="not out", Runs=18, Balls=16, Fours=1, NotOut=true },
+                new() { PlayerName="Phil DeFreitas", Dismissal="run out", Runs=10, Balls=8 },
+                new() { PlayerName="Richard Illingworth", Dismissal="c Ramiz Raja b Imran Khan", Runs=14, Balls=10, Fours=2 }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Wasim Akram", OversInBalls=60, RunsConceded=49, Wickets=3, Wides=6, NoBalls=4 },
+                new() { PlayerName="Aaqib Javed", OversInBalls=60, Maidens=2, RunsConceded=27, Wickets=2, Wides=3, NoBalls=1 },
+                new() { PlayerName="Mushtaq Ahmed", OversInBalls=60, Maidens=1, RunsConceded=41, Wickets=3, Wides=1 },
+                new() { PlayerName="Ijaz Ahmed", OversInBalls=18, RunsConceded=13, Wides=2 },
+                new() { PlayerName="Imran Khan", OversInBalls=38, RunsConceded=43, Wickets=1, NoBalls=1 },
+                new() { PlayerName="Aamer Sohail", OversInBalls=60, RunsConceded=49, Wides=1 }
+            ]
+        },
+        new()
+        {
             LevelNumber = 11,
             FirstInningsTeam = "India", FirstInningsRuns = 151, FirstInningsWickets = 7, FirstInningsExtras = 12, FirstInningsOvers = "20.0",
             SecondInningsTeam = "Pakistan", SecondInningsRuns = 152, SecondInningsWickets = 0, SecondInningsExtras = 5, SecondInningsOvers = "17.5",
