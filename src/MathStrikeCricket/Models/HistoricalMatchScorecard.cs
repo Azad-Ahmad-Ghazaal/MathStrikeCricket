@@ -1,9 +1,30 @@
 namespace MathStrikeCricket.Models;
 
-/// <summary>
-/// Verified headline scorecard data for a historical final.
-/// Detailed player-by-player rows are added only when the complete source scorecard is transcribed.
-/// </summary>
+/// <summary>A batter's historical innings figures.</summary>
+public sealed class HistoricalBatterLine
+{
+    public string PlayerName { get; init; } = string.Empty;
+    public string Dismissal { get; init; } = string.Empty;
+    public int Runs { get; init; }
+    public int Balls { get; init; }
+    public int Fours { get; init; }
+    public int Sixes { get; init; }
+    public bool NotOut { get; init; }
+}
+
+/// <summary>A bowler's historical innings figures. Overs are stored as legal balls.</summary>
+public sealed class HistoricalBowlerLine
+{
+    public string PlayerName { get; init; } = string.Empty;
+    public int OversInBalls { get; init; }
+    public int Maidens { get; init; }
+    public int RunsConceded { get; init; }
+    public int Wickets { get; init; }
+    public int Wides { get; init; }
+    public int NoBalls { get; init; }
+}
+
+/// <summary>Verified headline and player-by-player scorecard data for a historical final.</summary>
 public sealed class HistoricalMatchScorecard
 {
     public int LevelNumber { get; init; }
@@ -18,6 +39,10 @@ public sealed class HistoricalMatchScorecard
     public string Result { get; init; } = string.Empty;
     public string OfficialScorecardUrl { get; init; } = string.Empty;
     public string CrossCheckUrl { get; init; } = string.Empty;
+    public IReadOnlyList<HistoricalBatterLine> FirstInningsBatting { get; init; } = [];
+    public IReadOnlyList<HistoricalBatterLine> SecondInningsBatting { get; init; } = [];
+    public IReadOnlyList<HistoricalBowlerLine> FirstInningsBowling { get; init; } = [];
+    public IReadOnlyList<HistoricalBowlerLine> SecondInningsBowling { get; init; } = [];
 
     public void Validate()
     {
@@ -33,5 +58,22 @@ public sealed class HistoricalMatchScorecard
             !Uri.TryCreate(OfficialScorecardUrl, UriKind.Absolute, out _) ||
             !Uri.TryCreate(CrossCheckUrl, UriKind.Absolute, out _))
             throw new InvalidOperationException("Historical scorecard summary is incomplete or invalid.");
+
+        if (FirstInningsBatting.Count == 0 || SecondInningsBatting.Count == 0 ||
+            FirstInningsBowling.Count == 0 || SecondInningsBowling.Count == 0)
+            throw new InvalidOperationException("Both innings need batting and bowling scorecard rows.");
+
+        if (FirstInningsBatting.Any(IsInvalidBatter) || SecondInningsBatting.Any(IsInvalidBatter) ||
+            FirstInningsBowling.Any(IsInvalidBowler) || SecondInningsBowling.Any(IsInvalidBowler))
+            throw new InvalidOperationException("A scorecard row contains invalid player statistics.");
     }
+
+    private static bool IsInvalidBatter(HistoricalBatterLine line) =>
+        string.IsNullOrWhiteSpace(line.PlayerName) || line.Runs < 0 || line.Balls < 0 ||
+        line.Fours < 0 || line.Sixes < 0 || line.Fours * 4 + line.Sixes * 6 > line.Runs;
+
+    private static bool IsInvalidBowler(HistoricalBowlerLine line) =>
+        string.IsNullOrWhiteSpace(line.PlayerName) || line.OversInBalls < 0 ||
+        line.Maidens < 0 || line.RunsConceded < 0 || line.Wickets < 0 ||
+        line.Wides < 0 || line.NoBalls < 0;
 }
