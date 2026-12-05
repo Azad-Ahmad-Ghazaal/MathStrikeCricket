@@ -27,7 +27,16 @@ public sealed class BatterScore
         if (runs == 6) Sixes++;
     }
 
-    internal void Dismiss(string how = "bowled") 
+    /// <summary>Credits bat runs from a no-ball without adding a ball faced.</summary>
+    internal void RecordRunsOffNoBall(int runs)
+    {
+        if (IsOut) return;
+        Runs += Math.Max(0, runs);
+        if (runs == 4) Fours++;
+        if (runs == 6) Sixes++;
+    }
+
+    internal void Dismiss(string how = "bowled")
     {
         IsOut = true;
         Dismissal = how;
@@ -57,6 +66,9 @@ public sealed class BowlerFigures
         if (wicket) Wickets++;
     }
 
+    /// <summary>Records runs conceded from an extra without increasing legal balls.</summary>
+    internal void RecordExtra(int runs) => RunsConceded += Math.Max(0, runs);
+
     public override string ToString() =>
         $"{Player.Name,-18} O:{OversText}  R:{RunsConceded}  W:{Wickets}  Econ:{Economy}";
 }
@@ -72,6 +84,13 @@ public sealed class InningsScorecard
     private readonly List<BowlerFigures> _bowlers = [];
     private int _nextBatterIndex;
     private int _bowlerIndex;
+
+    // Extras are tracked separately so the innings summary can reconcile with team totals.
+    public int Byes { get; private set; }
+    public int LegByes { get; private set; }
+    public int NoBalls { get; private set; }
+    public int Wides { get; private set; }
+    public int TotalExtras => Byes + LegByes + NoBalls + Wides;
     private readonly int _maximumBallsPerBowler;
 
     public IReadOnlyList<BatterScore> Batters => _batters.AsReadOnly();
@@ -112,6 +131,28 @@ public sealed class InningsScorecard
         CurrentBowler?.RecordDelivery(0, true);
         Striker = BringInNextBatter();
         FinishDelivery();
+    }
+
+    /// <summary>
+    /// Records a no-ball: the mandatory one-run penalty plus any bat runs.
+    /// No-ball deliveries do not count as balls faced or legal balls bowled.
+    /// </summary>
+    public void RecordNoBall(int batterRuns = 0)
+    {
+        if (Striker is null) return;
+        int batRuns = Math.Max(0, batterRuns);
+        NoBalls++;
+        CurrentBowler?.RecordExtra(1 + batRuns);
+        Striker.RecordRunsOffNoBall(batRuns);
+        if (batRuns % 2 == 1) SwapStrike();
+    }
+
+    /// <summary>Records wide extras without charging the batter or consuming a legal ball.</summary>
+    public void RecordWide(int wideRuns = 1)
+    {
+        int extras = Math.Max(1, wideRuns);
+        Wides += extras;
+        CurrentBowler?.RecordExtra(extras);
     }
 
     /// <summary>Records a timed-out or defensive dot ball and rotates at over end.</summary>
@@ -162,6 +203,7 @@ public sealed class InningsScorecard
         var lines = new List<string> { "BATTING", "Name                 R   B   4s  6s   SR" };
         lines.AddRange(_batters.Select(batter =>
             $"{batter.Player.Name,-20} {batter.Runs,3} {batter.BallsFaced,3} {batter.Fours,3} {batter.Sixes,3} {batter.StrikeRate,6}  {batter.Dismissal}"));
+        lines.Add($"Extras: {TotalExtras} (B {Byes}, LB {LegByes}, NB {NoBalls}, W {Wides})");
         lines.Add("");
         lines.Add("BOWLING");
         lines.Add("Name                 O      R   W   Econ");
