@@ -3,7 +3,7 @@ using MathStrikeCricket.Models;
 namespace MathStrikeCricket.Services;
 
 /// <summary>
-/// Provides the ten selected historical-final themes for the campaign.
+/// Provides the selected historical match themes for the campaign.
 /// This catalogue stores only match identity; it deliberately does not invent
 /// scorecards, batting figures, bowling figures or modern player rosters.
 /// </summary>
@@ -70,7 +70,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.ODI,
             TeamA = "India",
             TeamB = "Sri Lanka",
-            HistoricalResult = "India won the final"
+            HistoricalResult = "India won by 6 wickets",
+            ScorecardSource = "https://www.pcb.com.pk/icc-world-cup-201011/match/27970.html",
+            ScorecardVerified = true
         },
         new()
         {
