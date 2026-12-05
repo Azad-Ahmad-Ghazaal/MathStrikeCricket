@@ -1,6 +1,9 @@
 namespace MathStrikeCricket.Models;
 
-/// <summary>Stores match settings, selected squads, and configurable powerplay phases.</summary>
+/// <summary>
+/// Stores match settings, selected squads, and the scenario/challenge selected for a level.
+/// UI forms collect these values; match services enforce the rules that use them.
+/// </summary>
 public sealed class MatchConfiguration
 {
     public Team? TeamA { get; set; }
@@ -17,4 +20,10 @@ public sealed class MatchConfiguration
     public int BattingPowerplayOvers { get; set; } = 6;
     public int BowlingPowerplayOvers { get; set; } = 4;
     public string QuestionTopic { get; set; } = "Mixed";
+
+    /// <summary>The preset match situation selected from the ten-level campaign.</summary>
+    public MatchScenario? Scenario { get; set; }
+
+    /// <summary>Academic subject mix, question count, and calculated time allowance.</summary>
+    public QuestionChallengeSettings? ChallengeSettings { get; set; }
 }
