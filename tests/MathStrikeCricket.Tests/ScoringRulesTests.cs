@@ -1,0 +1,183 @@
+using MathStrikeCricket.Models;
+using MathStrikeCricket.Services;
+
+namespace MathStrikeCricket.Tests;
+
+/// <summary>
+/// Regression tests for innings totals, player figures, and delivery rules.
+/// These tests exercise the same service classes used by the WinForms game.
+/// </summary>
+public sealed class ScoringRulesTests
+{
+    private static Player NewPlayer(string name, string role = "All-rounder") =>
+        new(name, role, 75);
+
+    private static IReadOnlyList<Player> CreateBattingOrder() =>
+        Enumerable.Range(1, 11)
+            .Select(index => NewPlayer($"Batter {index}", index <= 2 ? "Batter" : "All-rounder"))
+            .ToArray();
+
+    [Fact]
+    public void NoBall_AddsPenaltyAndBatRuns_WithoutUsingLegalBall()
+    {
+        var match = new MatchEngine(2);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1"), NewPlayer("Bowler 2") },
+            2);
+
+        match.AddNoBall(2);
+        scorecard.RecordNoBall(2);
+
+        Assert.Equal(3, match.Runs);
+        Assert.Equal(1, match.NoBalls);
+        Assert.Equal(0, match.LegalBalls);
+        Assert.Equal(2, scorecard.TotalRuns);
+        Assert.Equal(2, scorecard.TotalBatRuns);
+        Assert.Equal(1, scorecard.TotalExtras);
+        Assert.Equal(1, scorecard.Batters[0].BallsFaced);
+        Assert.Equal(2, scorecard.Batters[0].Runs);
+        Assert.Equal(0, scorecard.LegalBallsBowled);
+        Assert.Equal(3, scorecard.Bowlers[0].RunsConceded);
+        Assert.False(scorecard.Matches(match));
+    }
+
+    [Fact]
+    public void Wide_AddsTeamAndBowlerExtras_ButNotBatterRunsOrBalls()
+    {
+        var match = new MatchEngine(2);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1"), NewPlayer("Bowler 2") },
+            2);
+
+        match.AddWide();
+        scorecard.RecordWide();
+
+        Assert.Equal(1, match.Runs);
+        Assert.Equal(1, match.Wides);
+        Assert.Equal(0, match.LegalBalls);
+        Assert.Equal(1, scorecard.TotalRuns);
+        Assert.Equal(0, scorecard.TotalBatRuns);
+        Assert.Equal(1, scorecard.TotalExtras);
+        Assert.Equal(0, scorecard.Batters[0].BallsFaced);
+        Assert.Equal(1, scorecard.Bowlers[0].RunsConceded);
+        Assert.Equal(0, scorecard.LegalBallsBowled);
+        Assert.True(scorecard.Matches(match));
+    }
+
+    [Fact]
+    public void SixLegalDeliveries_CompleteOver_AndChangeBowler()
+    {
+        var firstBowler = NewPlayer("Bowler 1");
+        var secondBowler = NewPlayer("Bowler 2");
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { firstBowler, secondBowler },
+            2);
+
+        for (int ball = 0; ball < 6; ball++)
+            scorecard.RecordDotBall();
+
+        Assert.Equal(6, scorecard.LegalBallsBowled);
+        Assert.Equal("1.0", scorecard.Bowlers[0].OversText);
+        Assert.Same(secondBowler, scorecard.CurrentBowler?.Player);
+        Assert.Equal(6, scorecard.Batters[0].BallsFaced);
+    }
+
+    [Fact]
+    public void OddRuns_ChangeStrike()
+    {
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1") },
+            1);
+        var openingStriker = scorecard.Striker;
+        var openingNonStriker = scorecard.NonStriker;
+
+        scorecard.RecordRuns(1);
+
+        Assert.Same(openingNonStriker, scorecard.Striker);
+        Assert.Same(openingStriker, scorecard.NonStriker);
+    }
+
+    [Fact]
+    public void Wicket_DismissesStriker_AndBringsNextBatter()
+    {
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1") },
+            1);
+        var dismissedBatter = scorecard.Striker;
+        var nonStriker = scorecard.NonStriker;
+
+        scorecard.RecordWicket();
+
+        Assert.True(dismissedBatter!.IsOut);
+        Assert.Equal(1, scorecard.WicketsLost);
+        Assert.Equal("bowled", dismissedBatter.Dismissal);
+        Assert.Same(nonStriker, scorecard.NonStriker);
+        Assert.Equal("Batter 3", scorecard.Striker?.Player.Name);
+        Assert.Equal(1, scorecard.LegalBallsBowled);
+        Assert.Equal(1, scorecard.Bowlers[0].Wickets);
+    }
+
+    [Fact]
+    public void NoBallAndWideExtras_ReconcileWithEngineAfterLegalDelivery()
+    {
+        var match = new MatchEngine(2);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1"), NewPlayer("Bowler 2") },
+            2);
+
+        match.AddNoBall(2);
+        scorecard.RecordNoBall(2);
+        match.AddWide();
+        scorecard.RecordWide();
+        match.AddDotBall();
+        scorecard.RecordDotBall();
+
+        Assert.Equal(4, match.Runs);
+        Assert.Equal(2, match.Extras);
+        Assert.Equal(1, match.LegalBalls);
+        Assert.Equal(4, scorecard.TotalRuns);
+        Assert.Equal(2, scorecard.TotalExtras);
+        Assert.Equal(1, scorecard.LegalBallsBowled);
+        Assert.True(scorecard.Matches(match));
+    }
+
+    [Fact]
+    public void FreeHit_IsGrantedOnce_AndThenConsumed()
+    {
+        var rules = new DeliveryRules(1);
+
+        Assert.True(rules.TryRegisterNoBall());
+        Assert.True(rules.IsFreeHitPending);
+        Assert.Equal(0, rules.NoBallsRemaining);
+        Assert.Equal(1, rules.RunsFromNoBalls);
+
+        Assert.True(rules.ConsumeFreeHit());
+        Assert.False(rules.IsFreeHitPending);
+        Assert.False(rules.ConsumeFreeHit());
+        Assert.False(rules.TryRegisterNoBall());
+    }
+
+    [Fact]
+    public void MatchEngine_StopsAcceptingDeliveriesAfterOversComplete()
+    {
+        var match = new MatchEngine(1);
+
+        for (int ball = 0; ball < 6; ball++)
+            match.AddDotBall();
+
+        match.AddRuns(4);
+        match.AddWide();
+
+        Assert.True(match.IsComplete);
+        Assert.Equal(6, match.LegalBalls);
+        Assert.Equal(0, match.Runs);
+        Assert.Equal(0, match.Wides);
+        Assert.Equal("1.0", match.OversText);
+    }
+}
