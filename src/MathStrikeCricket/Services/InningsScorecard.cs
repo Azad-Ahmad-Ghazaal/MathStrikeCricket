@@ -165,7 +165,7 @@ public sealed class InningsScorecard
 
     /// <summary>
     /// Records a no-ball: the mandatory one-run penalty plus any bat runs.
-    /// No-ball deliveries do not count as balls faced or legal balls bowled.
+    /// It counts as a ball faced for the striker, but not as a legal ball bowled.
     /// </summary>
     public void RecordNoBall(int batterRuns = 0)
     {
