@@ -312,6 +312,58 @@ public static class HistoricalScorecardCatalog
         },
         new()
         {
+            LevelNumber = 8,
+            FirstInningsTeam = "Sri Lanka", FirstInningsRuns = 170, FirstInningsWickets = 6, FirstInningsExtras = 10, FirstInningsOvers = "20.0",
+            SecondInningsTeam = "Pakistan", SecondInningsRuns = 147, SecondInningsWickets = 10, SecondInningsExtras = 14, SecondInningsOvers = "20.0",
+            Result = "Sri Lanka won by 23 runs",
+            OfficialScorecardUrl = "https://www.pcb.com.pk/asia-cup-2022/match/34029.html",
+            CrossCheckUrl = "https://www.cricbuzz.com/live-cricket-scorecard/51264/sl-vs-pak-final-asia-cup-2022",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Pathum Nissanka", Dismissal="c Babar Azam b Haris Rauf", Runs=8, Balls=11, Fours=1 },
+                new() { PlayerName="Kusal Mendis", Dismissal="b Naseem Shah", Runs=0, Balls=1 },
+                new() { PlayerName="Dhananjaya de Silva", Dismissal="c and b Iftikhar Ahmed", Runs=28, Balls=21, Fours=4 },
+                new() { PlayerName="Danushka Gunathilaka", Dismissal="b Haris Rauf", Runs=1, Balls=4 },
+                new() { PlayerName="Bhanuka Rajapaksa", Dismissal="not out", Runs=71, Balls=45, Fours=6, Sixes=3, NotOut=true },
+                new() { PlayerName="Dasun Shanaka", Dismissal="b Shadab Khan", Runs=2, Balls=3 },
+                new() { PlayerName="Wanindu Hasaranga", Dismissal="c Mohammad Rizwan b Haris Rauf", Runs=36, Balls=21, Fours=5, Sixes=1 },
+                new() { PlayerName="Chamika Karunaratne", Dismissal="not out", Runs=14, Balls=14, Sixes=1, NotOut=true }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Naseem Shah", OversInBalls=24, RunsConceded=40, Wickets=1, Wides=1 },
+                new() { PlayerName="Mohammad Hasnain", OversInBalls=24, RunsConceded=41, Wides=1 },
+                new() { PlayerName="Haris Rauf", OversInBalls=24, RunsConceded=29, Wickets=3 },
+                new() { PlayerName="Shadab Khan", OversInBalls=24, RunsConceded=28, Wickets=1 },
+                new() { PlayerName="Iftikhar Ahmed", OversInBalls=18, RunsConceded=21, Wickets=1 },
+                new() { PlayerName="Mohammad Nawaz", OversInBalls=6, RunsConceded=3 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="Mohammad Rizwan", Dismissal="c Danushka Gunathilaka b Wanindu Hasaranga", Runs=55, Balls=49, Fours=4, Sixes=1 },
+                new() { PlayerName="Babar Azam", Dismissal="c Dilshan Madushanka b Pramod Madushan", Runs=5, Balls=6 },
+                new() { PlayerName="Fakhar Zaman", Dismissal="b Pramod Madushan", Runs=0, Balls=1 },
+                new() { PlayerName="Iftikhar Ahmed", Dismissal="c Ashen Bandara b Pramod Madushan", Runs=32, Balls=31, Fours=2, Sixes=1 },
+                new() { PlayerName="Mohammad Nawaz", Dismissal="c Pramod Madushan b Chamika Karunaratne", Runs=6, Balls=9 },
+                new() { PlayerName="Khushdil Shah", Dismissal="c Maheesh Theekshana b Wanindu Hasaranga", Runs=2, Balls=4 },
+                new() { PlayerName="Asif Ali", Dismissal="b Wanindu Hasaranga", Runs=0, Balls=1 },
+                new() { PlayerName="Shadab Khan", Dismissal="c Danushka Gunathilaka b Maheesh Theekshana", Runs=8, Balls=6, Fours=1 },
+                new() { PlayerName="Haris Rauf", Dismissal="b Chamika Karunaratne", Runs=13, Balls=9, Fours=1, Sixes=1 },
+                new() { PlayerName="Naseem Shah", Dismissal="c Chamika Karunaratne b Pramod Madushan", Runs=4, Balls=2, Fours=1 },
+                new() { PlayerName="Mohammad Hasnain", Dismissal="not out", Runs=8, Balls=4, Sixes=1, NotOut=true }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Dilshan Madushanka", OversInBalls=18, RunsConceded=24, Wides=1, NoBalls=4 },
+                new() { PlayerName="Maheesh Theekshana", OversInBalls=24, RunsConceded=25, Wickets=1, Wides=1 },
+                new() { PlayerName="Pramod Madushan", OversInBalls=24, RunsConceded=34, Wickets=4, Wides=3, NoBalls=1 },
+                new() { PlayerName="Wanindu Hasaranga", OversInBalls=24, RunsConceded=27, Wickets=3 },
+                new() { PlayerName="Chamika Karunaratne", OversInBalls=24, RunsConceded=33, Wickets=2 },
+                new() { PlayerName="Dhananjaya de Silva", OversInBalls=6, RunsConceded=4 }
+            ]
+        },
+        new()
+        {
             LevelNumber = 11,
             FirstInningsTeam = "India", FirstInningsRuns = 151, FirstInningsWickets = 7, FirstInningsExtras = 12, FirstInningsOvers = "20.0",
             SecondInningsTeam = "Pakistan", SecondInningsRuns = 152, SecondInningsWickets = 0, SecondInningsExtras = 5, SecondInningsOvers = "17.5",
