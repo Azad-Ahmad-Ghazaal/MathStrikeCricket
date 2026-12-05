@@ -108,8 +108,7 @@ public static class HistoricalScorecardCatalog
                 new() { PlayerName="Imad Wasim", OversInBalls=3, RunsConceded=3 },
                 new() { PlayerName="Fakhar Zaman", OversInBalls=21, RunsConceded=25 }
             ]
-        }
-        ,
+        },
         new()
         {
             LevelNumber = 11,
