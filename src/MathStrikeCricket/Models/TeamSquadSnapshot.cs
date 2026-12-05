@@ -1,6 +1,4 @@
-using MathStrikeCricket.Models;
-
-namespace MathStrikeCricket.Services;
+namespace MathStrikeCricket.Models;
 
 /// <summary>One player in a published national squad list.</summary>
 public sealed class SquadPlayer
