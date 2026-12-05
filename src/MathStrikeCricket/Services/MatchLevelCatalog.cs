@@ -96,7 +96,9 @@ public static class MatchLevelCatalog
             Format = CricketFormat.ODI,
             TeamA = "India",
             TeamB = "New Zealand",
-            HistoricalResult = "India won the final"
+            HistoricalResult = "India won by 4 wickets",
+            ScorecardSource = "https://www.icc-cricket.com/tournaments/champions-trophy-2025/matches/255197/india-vs-new-zealand?appview=true",
+            ScorecardVerified = true
         },
         new()
         {
