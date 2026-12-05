@@ -87,7 +87,7 @@ public sealed class MatchConditionsForm : Form
             $"FIRST INNINGS  •  {_scenario.FirstInningsRuns}/{_scenario.FirstInningsWickets}  •  {_scenario.FirstInningsOvers} overs  •  Extras {_scenario.FirstInningsExtras}",
             _scenario.FirstInningsBattingScorecard, _scenario.FirstInningsBowlingScorecard));
         tabs.TabPages.Add(BuildInningsTab(
-            $"CHASE INNINGS  •  {_scenario.CurrentRuns}/{_scenario.CurrentWickets}  •  {_scenario.CompletedOvers}.{_scenario.BallsInCurrentOver} overs",
+            $"CHASE INNINGS  •  {_scenario.CurrentRuns}/{_scenario.CurrentWickets}  •  {_scenario.CompletedOvers}.{_scenario.BallsInCurrentOver} overs  •  Extras {_scenario.SecondInningsExtras}",
             _scenario.BattingScorecard, _scenario.BowlingScorecard));
         return tabs;
     }
