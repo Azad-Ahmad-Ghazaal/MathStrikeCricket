@@ -46,6 +46,7 @@ public static class HistoricalScenarioFactory
             FirstInningsRuns = scorecard.FirstInningsRuns,
             FirstInningsWickets = scorecard.FirstInningsWickets,
             FirstInningsExtras = scorecard.FirstInningsExtras,
+            SecondInningsExtras = scorecard.SecondInningsExtras,
             FirstInningsOvers = scorecard.FirstInningsOvers,
             FirstInningsBattingScorecard = HistoricalScorecardMapper.MapBatters(scorecard.FirstInningsBatting),
             FirstInningsBowlingScorecard = HistoricalScorecardMapper.MapBowlers(scorecard.FirstInningsBowling),
