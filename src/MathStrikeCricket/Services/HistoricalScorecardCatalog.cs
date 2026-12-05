@@ -2,7 +2,7 @@ using MathStrikeCricket.Models;
 
 namespace MathStrikeCricket.Services;
 
-/// <summary>Complete batting and bowling figures for the first and third campaign levels.</summary>
+/// <summary>Complete batting and bowling figures for verified historical campaign levels.</summary>
 public static class HistoricalScorecardCatalog
 {
     private static readonly IReadOnlyList<HistoricalMatchScorecard> Scorecards =
@@ -158,6 +158,54 @@ public static class HistoricalScorecardCatalog
                 new() { PlayerName="Ijaz Ahmed", OversInBalls=18, RunsConceded=13, Wides=2 },
                 new() { PlayerName="Imran Khan", OversInBalls=38, RunsConceded=43, Wickets=1, NoBalls=1 },
                 new() { PlayerName="Aamer Sohail", OversInBalls=60, RunsConceded=49, Wides=1 }
+            ]
+        },
+        new()
+        {
+            LevelNumber = 5,
+            FirstInningsTeam = "Sri Lanka", FirstInningsRuns = 274, FirstInningsWickets = 6, FirstInningsExtras = 12, FirstInningsOvers = "50.0",
+            SecondInningsTeam = "India", SecondInningsRuns = 277, SecondInningsWickets = 4, SecondInningsExtras = 15, SecondInningsOvers = "48.2",
+            Result = "India won by 6 wickets",
+            OfficialScorecardUrl = "https://www.pcb.com.pk/icc-world-cup-201011/match/27970.html",
+            CrossCheckUrl = "https://mlb.cricbuzz.com/live-cricket-scorecard/2215/ind-vs-sl-final-icc-world-cup-2011",
+            FirstInningsBatting =
+            [
+                new() { PlayerName="Upul Tharanga", Dismissal="c Virender Sehwag b Zaheer Khan", Runs=2, Balls=20 },
+                new() { PlayerName="Tillakaratne Dilshan", Dismissal="b Harbhajan Singh", Runs=33, Balls=49, Fours=3 },
+                new() { PlayerName="Kumar Sangakkara", Dismissal="c MS Dhoni b Yuvraj Singh", Runs=48, Balls=67, Fours=5 },
+                new() { PlayerName="Mahela Jayawardene", Dismissal="not out", Runs=103, Balls=88, Fours=13, NotOut=true },
+                new() { PlayerName="Thilan Samaraweera", Dismissal="lbw b Yuvraj Singh", Runs=21, Balls=34, Fours=2 },
+                new() { PlayerName="Chamara Kapugedera", Dismissal="c Suresh Raina b Zaheer Khan", Runs=1, Balls=5 },
+                new() { PlayerName="Nuwan Kulasekara", Dismissal="run out (MS Dhoni)", Runs=32, Balls=30, Fours=1, Sixes=1 },
+                new() { PlayerName="Thisara Perera", Dismissal="not out", Runs=22, Balls=9, Fours=3, Sixes=1, NotOut=true }
+            ],
+            FirstInningsBowling =
+            [
+                new() { PlayerName="Zaheer Khan", OversInBalls=60, Maidens=3, RunsConceded=60, Wickets=2, Wides=1 },
+                new() { PlayerName="S Sreesanth", OversInBalls=48, RunsConceded=52, NoBalls=2 },
+                new() { PlayerName="Munaf Patel", OversInBalls=54, RunsConceded=41, Wides=1 },
+                new() { PlayerName="Harbhajan Singh", OversInBalls=60, RunsConceded=50, Wickets=1, Wides=1 },
+                new() { PlayerName="Yuvraj Singh", OversInBalls=60, RunsConceded=49, Wickets=2 },
+                new() { PlayerName="Sachin Tendulkar", OversInBalls=12, RunsConceded=12, Wides=3 },
+                new() { PlayerName="Virat Kohli", OversInBalls=6, RunsConceded=6 }
+            ],
+            SecondInningsBatting =
+            [
+                new() { PlayerName="Virender Sehwag", Dismissal="lbw b Lasith Malinga", Runs=0, Balls=2 },
+                new() { PlayerName="Sachin Tendulkar", Dismissal="c Kumar Sangakkara b Lasith Malinga", Runs=18, Balls=14, Fours=2 },
+                new() { PlayerName="Gautam Gambhir", Dismissal="b Thisara Perera", Runs=97, Balls=122, Fours=9 },
+                new() { PlayerName="Virat Kohli", Dismissal="c and b Tillakaratne Dilshan", Runs=35, Balls=49, Fours=4 },
+                new() { PlayerName="MS Dhoni", Dismissal="not out", Runs=91, Balls=79, Fours=8, Sixes=2, NotOut=true },
+                new() { PlayerName="Yuvraj Singh", Dismissal="not out", Runs=21, Balls=24, Fours=2, NotOut=true }
+            ],
+            SecondInningsBowling =
+            [
+                new() { PlayerName="Lasith Malinga", OversInBalls=54, RunsConceded=42, Wickets=2, Wides=2 },
+                new() { PlayerName="Nuwan Kulasekara", OversInBalls=50, RunsConceded=64 },
+                new() { PlayerName="Thisara Perera", OversInBalls=54, RunsConceded=55, Wickets=1, Wides=2 },
+                new() { PlayerName="Suraj Randiv", OversInBalls=54, RunsConceded=43 },
+                new() { PlayerName="Tillakaratne Dilshan", OversInBalls=30, RunsConceded=27, Wickets=1, Wides=1 },
+                new() { PlayerName="Muttiah Muralitharan", OversInBalls=48, RunsConceded=39, Wides=1 }
             ]
         },
         new()
