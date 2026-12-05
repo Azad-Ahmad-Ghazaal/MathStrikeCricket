@@ -37,7 +37,7 @@ public static class HistoricalScenarioFactory
             BallsInCurrentOver = ballsFaced % 6,
             HistoricalResult = scorecard.Result,
             BattingScorecard = HistoricalScorecardMapper.MapBatters(scorecard.SecondInningsBatting),
-            BowlingScorecard = HistoricalScorecardMapper.MapBowlers(scorecard.FirstInningsBowling),
+            BowlingScorecard = HistoricalScorecardMapper.MapBowlers(scorecard.SecondInningsBowling),
             ShotRequirements =
             [
                 new(QuestionShotType.Single, 0, 0),
