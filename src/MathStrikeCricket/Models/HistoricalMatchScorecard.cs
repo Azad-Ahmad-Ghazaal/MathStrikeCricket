@@ -48,7 +48,7 @@ public sealed class HistoricalMatchScorecard
 
     public void Validate()
     {
-        if (LevelNumber is < 1 or > 10 ||
+        if (LevelNumber is < 1 or > 11 ||
             string.IsNullOrWhiteSpace(FirstInningsTeam) ||
             string.IsNullOrWhiteSpace(SecondInningsTeam) ||
             FirstInningsRuns < 0 || SecondInningsRuns < 0 ||
