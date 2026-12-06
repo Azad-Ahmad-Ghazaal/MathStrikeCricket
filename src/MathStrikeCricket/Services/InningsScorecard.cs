@@ -159,7 +159,8 @@ public sealed class InningsScorecard
         Striker.RecordBall(0);
         Striker.Dismiss(dismissal);
         CurrentBowler?.RecordDelivery(0, true);
-        Striker = BringInNextBatter();
+        // Do not introduce an eleventh batter after the tenth wicket; the innings is all out.
+        Striker = WicketsLost >= 10 ? null : BringInNextBatter();
         FinishDelivery();
     }
 
