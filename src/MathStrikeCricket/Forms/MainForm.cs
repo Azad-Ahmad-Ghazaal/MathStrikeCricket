@@ -28,6 +28,8 @@ public sealed class MainForm : Form
     private int _firstInningsWickets;
     private string _firstInningsOvers = "0.0";
     private bool _isSecondInnings;
+    private bool _isChallengeMode;
+    private ChallengeSituation? _challengeSituation;
 
     private int _correctAnswer;
     private int _secondsLeft;
@@ -164,7 +166,9 @@ public sealed class MainForm : Form
         if (_selectedLevel is null) { ShowLevelSelection(); return; }
         _timer.Stop();
         _isSecondInnings = false;
+        _isChallengeMode = true;
         _inningsFinished = false;
+        _challengeSituation = ChallengeSituationCatalog.GetForLevel(_selectedLevel.LevelNumber);
         _content.Controls.Clear();
         Team? first = _teams.FirstOrDefault(team => team.Name.Equals(_selectedLevel.TeamA, StringComparison.OrdinalIgnoreCase));
         Team? second = _teams.FirstOrDefault(team => team.Name.Equals(_selectedLevel.TeamB, StringComparison.OrdinalIgnoreCase));
@@ -177,12 +181,17 @@ public sealed class MainForm : Form
         var panel = CreateCard();
         panel.Controls.Add(Heading($"LEVEL {_selectedLevel.LevelNumber:00}", 20, 24));
         panel.Controls.Add(Heading($"{_selectedLevel.Year} • {_selectedLevel.MatchTitle}\r\n{_selectedLevel.TeamA} vs {_selectedLevel.TeamB}", 72, 15));
-        AddField(panel, "Team A", _teamA, 155);
-        AddField(panel, "Team B", _teamB, 225);
-        AddField(panel, "Difficulty", _difficulty, 295);
-        AddField(panel, "Overs per innings", _overs, 365);
-        AddField(panel, "Batting advantage overs", _battingPowerplayOvers, 435);
-        AddField(panel, "Bowling advantage overs", _bowlingPowerplayOvers, 505);
+        panel.Controls.Add(Heading(
+            $"START: {_challengeSituation.CurrentRuns}/{_challengeSituation.WicketsLost}  •  " +
+            $"TARGET: {_challengeSituation.Target}  •  NEED: {_challengeSituation.RunsRequired} FROM " +
+            $"{_challengeSituation.BallsRemaining} BALLS  •  WICKETS LEFT: {_challengeSituation.WicketsRemaining}",
+            120, 12));
+        AddField(panel, "Batting team", _teamA, 175);
+        AddField(panel, "Bowling team", _teamB, 245);
+        AddField(panel, "Difficulty", _difficulty, 315);
+        AddField(panel, "Innings overs", _overs, 385);
+        AddField(panel, "Batting advantage overs", _battingPowerplayOvers, 455);
+        AddField(panel, "Bowling advantage overs", _bowlingPowerplayOvers, 525);
         _teamA.Items.Clear(); _teamB.Items.Clear();
         _teamA.Items.Add(first); _teamB.Items.Add(second);
         _teamA.SelectedIndex = 0; _teamB.SelectedIndex = 0;
@@ -192,13 +201,14 @@ public sealed class MainForm : Form
         _difficulty.Items.AddRange([nameof(DifficultyLevel.Easy), nameof(DifficultyLevel.Hard), nameof(DifficultyLevel.Expert)]);
         _difficulty.SelectedItem = nameof(DifficultyLevel.Hard);
         _overs.Minimum = 1; _overs.Maximum = 90;
-        _overs.Value = _selectedLevel.Format == CricketFormat.ODI ? 50 : 20;
+        _overs.Value = _challengeSituation.InningsOvers;
+        _overs.Enabled = false;
         _battingPowerplayOvers.Minimum = 0; _battingPowerplayOvers.Maximum = 6; _battingPowerplayOvers.Value = 6;
         _bowlingPowerplayOvers.Minimum = 0; _bowlingPowerplayOvers.Maximum = 6; _bowlingPowerplayOvers.Value = 4;
-        var start = MakeButton("START THIS LEVEL • CONTINUE TO TOSS", 585, 54);
+        var start = MakeButton("START THIS CHALLENGE • SELECT PLAYING XI", 605, 54);
         start.Click += (_, _) => BeginToss();
         panel.Controls.Add(start);
-        var back = MakeButton("BACK TO LEVELS", 655, 46);
+        var back = MakeButton("BACK TO LEVELS", 675, 46);
         back.Click += (_, _) => ShowLevelSelection();
         panel.Controls.Add(back);
         _content.Controls.Add(panel);
@@ -247,32 +257,27 @@ public sealed class MainForm : Form
         _configuration.CaptainB = teamBSelection.Captain;
         _configuration.WicketkeeperB = teamBSelection.Wicketkeeper;
 
-        _content.Controls.Clear();
-        var panel = CreateCard();
-        panel.Controls.Add(Heading("THE TOSS", 28, 20));
-        panel.Controls.Add(Heading($"{first.Name}  vs  {second.Name}", 72, 17));
+        // The selected level already defines the batting side and the exact match situation.
+        StartChallenge(first, second);
+    }
 
-        // The toss winner chooses whether to bat or bowl first.
-        Team tossWinner = Random.Shared.Next(2) == 0 ? first : second;
-        panel.Controls.Add(Heading($"{tossWinner.Name} won the toss!", 132, 20));
+    /// <summary>Starts directly from the selected level's defined chase situation.</summary>
+    private void StartChallenge(Team batting, Team bowling)
+    {
+        if (_challengeSituation is null) return;
 
-        var bat = MakeButton("BAT FIRST", 220, 56);
-        bat.Click += (_, _) =>
-        {
-            Team opponent = tossWinner == first ? second : first;
-            StartFirstInnings(tossWinner, opponent);
-        };
-
-        var bowl = MakeButton("BOWL FIRST", 300, 56);
-        bowl.Click += (_, _) =>
-        {
-            Team opponent = tossWinner == first ? second : first;
-            StartFirstInnings(opponent, tossWinner);
-        };
-
-        panel.Controls.Add(bat);
-        panel.Controls.Add(bowl);
-        _content.Controls.Add(panel);
+        _firstInningsTeam = bowling;
+        _chasingTeam = batting;
+        _firstInningsRuns = _challengeSituation.Target - 1;
+        _firstInningsWickets = 0;
+        _firstInningsOvers = "Challenge target";
+        _firstInningsScorecardText =
+            $"TARGET SET: {_challengeSituation.Target}{Environment.NewLine}" +
+            $"Starting situation: {_challengeSituation.CurrentRuns}/{_challengeSituation.WicketsLost} " +
+            $"after {_challengeSituation.CompletedOvers}.{_challengeSituation.BallsInCurrentOver} overs.";
+        _isSecondInnings = true;
+        _isChallengeMode = true;
+        StartInnings(batting, bowling);
     }
 
     private void StartFirstInnings(Team batting, Team bowling)
@@ -303,7 +308,13 @@ public sealed class MainForm : Form
         _inningsFinished = false;
         _currentBattingTeam = batting;
         _currentBowlingTeam = bowling;
-        _match = new MatchEngine(_configuration.OversPerInnings);
+        int startingRuns = _isChallengeMode && _challengeSituation is not null
+            ? _challengeSituation.CurrentRuns : 0;
+        int startingWickets = _isChallengeMode && _challengeSituation is not null
+            ? _challengeSituation.WicketsLost : 0;
+        int startingBalls = _isChallengeMode && _challengeSituation is not null
+            ? _challengeSituation.BallsBowled : 0;
+        _match = new MatchEngine(_configuration.OversPerInnings, startingRuns, startingWickets, startingBalls);
         IReadOnlyList<Player> battingOrder = batting == _configuration.TeamA
             ? _configuration.PlayingXIA : _configuration.PlayingXIB;
         IReadOnlyList<Player> bowlingOrder = bowling == _configuration.TeamA
@@ -328,7 +339,9 @@ public sealed class MainForm : Form
                 bowlingOptions.Add(player);
         }
 
-        _scorecard = new InningsScorecard(battingOrder, bowlingOptions, _configuration.OversPerInnings);
+        _scorecard = new InningsScorecard(
+            battingOrder, bowlingOptions, _configuration.OversPerInnings,
+            startingRuns, startingWickets, startingBalls);
         _deliveryRules = new DeliveryRules(2); // Each innings starts with two available no-ball events.
 
         // A positive target activates early completion when the chase is successful.
@@ -338,7 +351,7 @@ public sealed class MainForm : Form
         _content.Controls.Clear();
         var panel = CreateCard();
         panel.Controls.Add(Heading(
-            $"{(_isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {batting.Name}",
+            $"{(_isChallengeMode ? "MATCH SITUATION CHALLENGE" : _isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {batting.Name}",
             12, 19));
 
         // Let the user abandon the current level and return to the campaign map.
@@ -744,14 +757,28 @@ public sealed class MainForm : Form
         panel.Controls.Add(Heading($"LEVEL {_selectedLevel?.LevelNumber:00} COMPLETE", 24, 25));
         panel.Controls.Add(Heading(result, 105, 22));
         panel.Controls.Add(Heading($"Winner: {winnerLine}", 165, 18));
-        panel.Controls.Add(Heading(
-            $"{_firstInningsTeam.Name}: {_firstInningsRuns}/{_firstInningsWickets} ({_firstInningsOvers})",
-            230, 15));
-        panel.Controls.Add(Heading(
-            $"{_chasingTeam.Name}: {_match.Runs}/{_match.Wickets} ({_match.OversText})",
-            275, 15));
+        if (_isChallengeMode && _challengeSituation is not null)
+        {
+            panel.Controls.Add(Heading(
+                $"CHALLENGE TARGET: {_challengeSituation.Target}  •  START: {_challengeSituation.CurrentRuns}/{_challengeSituation.WicketsLost}",
+                230, 15));
+            panel.Controls.Add(Heading(
+                $"{_chasingTeam.Name}: {_match.Runs}/{_match.Wickets} ({_match.OversText})",
+                275, 15));
+        }
+        else
+        {
+            panel.Controls.Add(Heading(
+                $"{_firstInningsTeam.Name}: {_firstInningsRuns}/{_firstInningsWickets} ({_firstInningsOvers})",
+                230, 15));
+            panel.Controls.Add(Heading(
+                $"{_chasingTeam.Name}: {_match.Runs}/{_match.Wickets} ({_match.OversText})",
+                275, 15));
+        }
         panel.Controls.Add(Heading(campaignMessage, 305, 13));
-        string completeScorecards = $"FIRST INNINGS — {_firstInningsTeam.Name}{Environment.NewLine}{_firstInningsScorecardText}{Environment.NewLine}{Environment.NewLine}SECOND INNINGS — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}";
+        string completeScorecards = _isChallengeMode
+            ? $"CHALLENGE SITUATION — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}"
+            : $"FIRST INNINGS — {_firstInningsTeam.Name}{Environment.NewLine}{_firstInningsScorecardText}{Environment.NewLine}{Environment.NewLine}SECOND INNINGS — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}";
         panel.Controls.Add(MakeScorecardBox(completeScorecards, 340, 760, 265));
 
         var again = MakeButton("BACK TO LEVELS", 650, 56);
