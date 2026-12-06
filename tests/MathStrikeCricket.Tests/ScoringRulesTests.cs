@@ -221,4 +221,63 @@ public sealed class ScoringRulesTests
         Assert.Equal(0, match.Wides);
         Assert.Equal("1.0", match.OversText);
     }
+    [Fact]
+    public void TenOverInnings_LimitsEachBowlerToTwoOvers_AndRotatesThroughFiveBowlers()
+    {
+        var bowlers = Enumerable.Range(1, 5)
+            .Select(index => NewPlayer($"Bowler {index}"))
+            .ToArray();
+        var scorecard = new InningsScorecard(CreateBattingOrder(), bowlers, 10);
+
+        for (int ball = 0; ball < 60; ball++)
+            scorecard.RecordDotBall();
+
+        Assert.Equal(60, scorecard.LegalBallsBowled);
+        Assert.All(scorecard.Bowlers, figures =>
+        {
+            Assert.Equal(12, figures.LegalBalls);
+            Assert.Equal("2.0", figures.OversText);
+        });
+        Assert.Equal(5, scorecard.Bowlers.Count);
+    }
+
+    [Fact]
+    public void TenOverInnings_RejectsFourBowlers_BecauseTheyCannotCompleteTheirQuota()
+    {
+        var bowlers = Enumerable.Range(1, 4)
+            .Select(index => NewPlayer($"Bowler {index}"))
+            .ToArray();
+
+        Assert.Throws<ArgumentException>(() =>
+            new InningsScorecard(CreateBattingOrder(), bowlers, 10));
+    }
+
+    [Fact]
+    public void NoBallsAndWides_DoNotUseBowlerOverQuotaOrTriggerRotation()
+    {
+        var firstBowler = NewPlayer("Bowler 1");
+        var secondBowler = NewPlayer("Bowler 2");
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { firstBowler, secondBowler },
+            2);
+
+        for (int ball = 0; ball < 5; ball++)
+            scorecard.RecordDotBall();
+
+        scorecard.RecordNoBall(1);
+        scorecard.RecordWide();
+
+        Assert.Same(firstBowler, scorecard.CurrentBowler?.Player);
+        Assert.Equal(5, scorecard.Bowlers[0].LegalBalls);
+        Assert.Equal(3, scorecard.Bowlers[0].RunsConceded);
+        Assert.Equal(0, scorecard.Bowlers[1].LegalBalls);
+
+        scorecard.RecordDotBall();
+
+        Assert.Same(secondBowler, scorecard.CurrentBowler?.Player);
+        Assert.Equal(6, scorecard.Bowlers[0].LegalBalls);
+        Assert.Equal("1.0", scorecard.Bowlers[0].OversText);
+    }
+
 }
