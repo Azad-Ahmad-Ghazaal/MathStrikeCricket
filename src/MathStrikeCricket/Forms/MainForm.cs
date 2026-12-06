@@ -107,6 +107,7 @@ public sealed class MainForm : Form
         var panel = CreateCard();
         panel.Controls.Add(Heading("SELECT A LEVEL", 18, 25));
         panel.Controls.Add(Heading($"Completed: {completed.Count}/{levels.Count}    •    Unlocked: {unlockedCount}/{levels.Count}", 66, 13));
+        panel.Controls.Add(Heading(BuildCampaignProgressText(levels, completed, unlockedCount), 88, 12));
         for (int index = 0; index < levels.Count; index++)
         {
             MatchLevelDefinition level = levels[index];
@@ -131,6 +132,30 @@ public sealed class MainForm : Form
             panel.Controls.Add(button);
         }
         _content.Controls.Add(panel);
+    }
+
+
+    /// <summary>Explains how many completed matches remain before the next campaign batch opens.</summary>
+    private static string BuildCampaignProgressText(
+        IReadOnlyList<MatchLevelDefinition> levels,
+        IReadOnlySet<int> completed,
+        int unlockedCount)
+    {
+        if (levels.Count == 0) return "No campaign levels are available.";
+        if (levels.All(level => completed.Contains(level.LevelNumber)))
+            return "CAMPAIGN COMPLETE • Every level has been completed!";
+
+        int batchStart = Math.Max(0, ((Math.Max(1, unlockedCount) - 1) / 5) * 5);
+        int batchSize = Math.Min(5, levels.Count - batchStart);
+        int completedInBatch = levels.Skip(batchStart).Take(batchSize)
+            .Count(level => completed.Contains(level.LevelNumber));
+        int remaining = batchSize - completedInBatch;
+        int batchNumber = (batchStart / 5) + 1;
+
+        return $"BATCH {batchNumber}: {completedInBatch}/{batchSize} completed • " +
+               (remaining == 0
+                   ? "Next batch is ready to unlock."
+                   : $"{remaining} match(es) remaining to unlock the next five.");
     }
 
     /// <summary>Loads the fixed fixture and format belonging to the selected campaign level.</summary>
@@ -712,7 +737,18 @@ public sealed class MainForm : Form
         }
 
         // Completing both innings marks this campaign level as completed, regardless of result.
+        IReadOnlyList<MatchLevelDefinition> campaignLevels = MatchLevelCatalog.GetLevels()
+            .OrderBy(level => level.LevelNumber).ToList();
+        IReadOnlySet<int> completedBefore = LevelProgressStore.GetCompletedLevels();
+        int unlockedBefore = LevelProgressStore.GetUnlockedCount(
+            campaignLevels.Select(level => level.LevelNumber).ToArray(), completedBefore);
         if (_selectedLevel is not null) LevelProgressStore.MarkCompleted(_selectedLevel.LevelNumber);
+        IReadOnlySet<int> completedAfter = LevelProgressStore.GetCompletedLevels();
+        int unlockedAfter = LevelProgressStore.GetUnlockedCount(
+            campaignLevels.Select(level => level.LevelNumber).ToArray(), completedAfter);
+        string campaignMessage = unlockedAfter > unlockedBefore
+            ? "NEXT FIVE LEVELS UNLOCKED!"
+            : BuildCampaignProgressText(campaignLevels, completedAfter, unlockedAfter);
 
         _content.Controls.Clear();
         var panel = CreateCard();
@@ -725,8 +761,9 @@ public sealed class MainForm : Form
         panel.Controls.Add(Heading(
             $"{_chasingTeam.Name}: {_match.Runs}/{_match.Wickets} ({_match.OversText})",
             275, 15));
+        panel.Controls.Add(Heading(campaignMessage, 305, 13));
         string completeScorecards = $"FIRST INNINGS — {_firstInningsTeam.Name}{Environment.NewLine}{_firstInningsScorecardText}{Environment.NewLine}{Environment.NewLine}SECOND INNINGS — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}";
-        panel.Controls.Add(MakeScorecardBox(completeScorecards, 325, 760, 280));
+        panel.Controls.Add(MakeScorecardBox(completeScorecards, 340, 760, 265));
 
         var again = MakeButton("BACK TO LEVELS", 650, 56);
         again.Click += (_, _) => ShowLevelSelection();
