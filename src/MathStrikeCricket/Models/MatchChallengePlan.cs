@@ -45,12 +45,13 @@ public sealed class MatchChallengeStage
             throw new InvalidOperationException("An active challenge stage needs a batting or bowling perspective.");
         if (Action == ChallengeStageAction.AutoSimulate && Perspective is not null)
             throw new InvalidOperationException("An auto-simulation stage cannot have a player perspective.");
-        if (StartAfterWicketsLost is < 0 or > 10 ||
-            StartAfterLegalBalls is < 0 or > inningsOvers * 6 ||
-            EndAfterWicketsLost is < 0 or > 10 ||
-            EndAfterLegalBalls is < 0 or > inningsOvers * 6 ||
-            StartWhenBallsRemainingAtMost is < 0 or > inningsOvers * 6 ||
-            StartWhenRunsRequiredAtMost is < 0)
+        int maximumLegalBalls = inningsOvers * 6;
+        if ((StartAfterWicketsLost is int startWickets && (startWickets < 0 || startWickets > 10)) ||
+            (StartAfterLegalBalls is int startBalls && (startBalls < 0 || startBalls > maximumLegalBalls)) ||
+            (EndAfterWicketsLost is int endWickets && (endWickets < 0 || endWickets > 10)) ||
+            (EndAfterLegalBalls is int endBalls && (endBalls < 0 || endBalls > maximumLegalBalls)) ||
+            (StartWhenBallsRemainingAtMost is int remainingBalls && (remainingBalls < 0 || remainingBalls > maximumLegalBalls)) ||
+            (StartWhenRunsRequiredAtMost is int requiredRuns && requiredRuns < 0))
             throw new InvalidOperationException("A challenge stage contains an invalid match trigger.");
     }
 }
