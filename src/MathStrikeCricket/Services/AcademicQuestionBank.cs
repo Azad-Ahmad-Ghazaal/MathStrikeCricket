@@ -119,7 +119,7 @@ public sealed class AcademicQuestionBank
             ["The limit of a function describes its value:", "Only at infinity", "As input approaches a point", "At every integer", "Only when input is zero", "1"]
         ];
         foreach (var q in mathConcepts)
-            Add(q[0], q[1], q[2], q[3], q[4], int.Parse(q[5]), MathSubject.Mathematics12,
+            Add(q[0], q[1], q[2], q[3], q[4], int.Parse(q[5]), MathSubject.Mathematics,
                 result.Count % 3 == 0 ? QuestionDifficulty.Advanced : QuestionDifficulty.Basic);
 
         // Physics: 50 conceptual MCQs.
@@ -177,7 +177,7 @@ public sealed class AcademicQuestionBank
             ["The photoelectric effect supports the:", "Wave-only model of light", "Particle nature of light", "Sound nature of light", "Mechanical nature of light", "1"]
         ];
         foreach (var q in physicsConcepts)
-            Add(q[0], q[1], q[2], q[3], q[4], int.Parse(q[5]), MathSubject.PhysicsNumericals,
+            Add(q[0], q[1], q[2], q[3], q[4], int.Parse(q[5]), MathSubject.Physics,
                 result.Count % 3 == 0 ? QuestionDifficulty.Advanced : QuestionDifficulty.Basic);
 
         // 50 mathematics numericals: five values for each of ten FSc-level skills.
