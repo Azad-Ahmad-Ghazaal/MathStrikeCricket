@@ -27,12 +27,25 @@ public sealed class AcademicQuestionBank
         Shuffle(_questions);
     }
 
-    public MathQuestion? GetNextQuestion()
+    public MathQuestion? GetNextQuestion(DifficultyLevel gameDifficulty)
     {
-        if (_used.Count == _questions.Count)
-            _used.Clear(); // Start a newly shuffled cycle only after all 200 have appeared.
+        // Easy uses foundational questions, Expert uses advanced questions, and Hard mixes both.
+        bool IsAllowed(MathQuestion question) => gameDifficulty switch
+        {
+            DifficultyLevel.Easy => question.Difficulty == QuestionDifficulty.Basic,
+            DifficultyLevel.Expert => question.Difficulty == QuestionDifficulty.Advanced,
+            _ => true
+        };
 
-        MathQuestion? next = _questions.FirstOrDefault(q => !_used.Contains(q.Id));
+        List<MathQuestion> eligible = _questions.Where(IsAllowed).ToList();
+        if (eligible.All(q => _used.Contains(q.Id)))
+        {
+            foreach (MathQuestion question in eligible)
+                _used.Remove(question.Id);
+            Shuffle(eligible);
+        }
+
+        MathQuestion? next = eligible.FirstOrDefault(q => !_used.Contains(q.Id));
         if (next is not null) _used.Add(next.Id);
         return next;
     }
@@ -186,7 +199,7 @@ public sealed class AcademicQuestionBank
         {
             Add($"Solve: {n}x = {n * 7}.", "5", "6", "7", "8", 2, MathSubject.Algebra, QuestionDifficulty.Basic);
             Add($"Evaluate: ({n + 2})² - {n * n}.", (4 * n + 4).ToString(), (2 * n + 4).ToString(), (n + 4).ToString(), (n * n + 4).ToString(), 0, MathSubject.Algebra, QuestionDifficulty.Basic);
-            Add($"If f(x) = x² + {n}, find f(2).", (n + 2).ToString(), (n + 4).ToString(), (n + 6).ToString(), (n + 8).ToString(), 2, MathSubject.Mathematics12, QuestionDifficulty.Basic);
+            Add($"If f(x) = x² + {n}, find f(2).", (n + 2).ToString(), (n + 4).ToString(), (n + 6).ToString(), (n + 8).ToString(), 1, MathSubject.Mathematics12, QuestionDifficulty.Basic);
             Add($"Find the derivative of {n}x².", $"{n}x", $"{2 * n}x", $"{n}x²", $"{2 * n}", 1, MathSubject.Mathematics12, QuestionDifficulty.Advanced);
             Add($"Find the area of a triangle with base {n * 2} cm and height 5 cm.", (n * 5).ToString() + " cm²", (n * 10).ToString() + " cm²", (n * 2).ToString() + " cm²", (n * 5 + 5).ToString() + " cm²", 0, MathSubject.Mathematics11, QuestionDifficulty.Basic);
             Add($"Convert {n * 30}° into radians.", $"{n}π/6", $"{n}π/3", $"{n}π/2", $"{n}π", 0, MathSubject.Trigonometry, QuestionDifficulty.Advanced);
