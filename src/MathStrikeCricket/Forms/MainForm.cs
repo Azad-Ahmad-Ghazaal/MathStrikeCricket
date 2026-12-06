@@ -29,6 +29,7 @@ public sealed class MainForm : Form
     private int _secondsLeft;
     // Saved seconds from quick answers form a shared time bank for later questions.
     private int _timeBankSeconds;
+    private int _bowlingQuestionCount;
     private bool _inningsFinished;
     private readonly System.Windows.Forms.Timer _timer = new();
 
@@ -279,6 +280,7 @@ public sealed class MainForm : Form
     {
         _timer.Stop();
         _inningsFinished = false;
+        _bowlingQuestionCount = 0;
         bool isMultiPhaseLevel = _selectedLevel?.LevelNumber == 11;
         int startingRuns = _isChallengeMode && !isMultiPhaseLevel && _challengeSituation is not null
             ? _challengeSituation.CurrentRuns : 0;
@@ -395,7 +397,10 @@ public sealed class MainForm : Form
         }
 
         // Pull one shuffled MCQ. No question repeats until the complete 200-item bank is used.
-        _currentQuestion = _questions.GetNextQuestion(_configuration.Difficulty);
+        _currentQuestion = _questions.GetNextQuestion(
+            _configuration.Difficulty,
+            _isBowlingChallenge,
+            _selectedLevel?.LevelNumber == 11 && _isSecondInnings && _match.RunsRequired <= 24);
         if (_currentQuestion is null) return;
 
         _question.Text = _currentQuestion.Prompt;
@@ -471,6 +476,8 @@ public sealed class MainForm : Form
             _status.Text = $"Incorrect. Correct option: {_currentQuestion.Options[_currentQuestion.CorrectOptionIndex]}. WICKET!";
         }
 
+        CompleteBowlingQuestionDelivery();
+        CompleteBowlingQuestionDelivery();
         if (AdvanceLevelElevenPhaseIfNeeded())
             return;
 
@@ -505,9 +512,22 @@ public sealed class MainForm : Form
             _status.Text = "Question skipped. Dot ball — no runs and no wicket.";
         }
 
+        CompleteBowlingQuestionDelivery();
         if (AdvanceLevelElevenPhaseIfNeeded()) return;
         UpdateScore();
         NextQuestion();
+    }
+
+    /// <summary>
+    /// One bowling MCQ represents a two-ball tactical challenge: the player's
+    /// answer resolves one delivery and the second delivery is simulated as a dot ball.
+    /// This halves bowling-question volume while preserving the innings' legal-ball count.
+    /// </summary>
+    private void CompleteBowlingQuestionDelivery()
+    {
+        if (!_isBowlingChallenge || _match is null || _match.IsComplete) return;
+        _bowlingQuestionCount++;
+        _match.AddDotBall();
     }
 
     private void TimerTick(object? sender, EventArgs e)
