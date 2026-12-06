@@ -357,13 +357,14 @@ public sealed class MainForm : Form
         // Four large MCQ buttons replace the old numeric-only answer textbox.
         for (int index = 0; index < _optionButtons.Length; index++)
         {
-            int optionIndex = index;
             Button option = _optionButtons[index];
+            option.Tag = index;
             option.SetBounds(index % 2 == 0 ? 75 : 425, 435 + (index / 2) * 82, 320, 66);
             option.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             option.TextAlign = ContentAlignment.MiddleCenter;
             StyleButton(option);
-            option.Click += (_, _) => SubmitSelectedOption(optionIndex);
+            option.Click -= OptionButtonClick;
+            option.Click += OptionButtonClick;
             panel.Controls.Add(option);
         }
 
@@ -394,7 +395,7 @@ public sealed class MainForm : Form
         }
 
         // Pull one shuffled MCQ. No question repeats until the complete 200-item bank is used.
-        _currentQuestion = _questions.GetNextQuestion();
+        _currentQuestion = _questions.GetNextQuestion(_configuration.Difficulty);
         if (_currentQuestion is null) return;
 
         _question.Text = _currentQuestion.Prompt;
@@ -415,6 +416,12 @@ public sealed class MainForm : Form
         _status.Text = _selectedLevel?.LevelNumber == 11
             ? GetLevelElevenStageDescription()
             : "Choose the correct option. Numerical and conceptual questions are mixed.";
+    }
+
+    private void OptionButtonClick(object? sender, EventArgs e)
+    {
+        if (sender is Button { Tag: int optionIndex })
+            SubmitSelectedOption(optionIndex);
     }
 
     private void SubmitSelectedOption(int selectedOptionIndex)
