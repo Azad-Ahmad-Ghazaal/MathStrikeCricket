@@ -290,7 +290,7 @@ public sealed class AcademicQuestionBank
             Add($"Solve for x: {n}x = {n * 6}.", "4", "5", "6", "7", 2, MathSubject.Algebra, QuestionDifficulty.Basic);
             Add($"If 2x + {n} = {n + 10}, find x.", "3", "4", "5", "6", 2, MathSubject.Algebra, QuestionDifficulty.Basic);
             Add($"Expand: (x + {n})². What is the coefficient of x?", $"{n}", $"{2 * n}", $"{n * n}", "2", 1, MathSubject.Algebra, QuestionDifficulty.Advanced);
-            Add($"Evaluate x² - {n}x for x = {n + 2}.", $"{2 * n + 2}", $"{2 * n + 4}", $"{n + 4}", $"{n * n + 4}", 1, MathSubject.Algebra, QuestionDifficulty.Advanced);
+            Add($"Evaluate x² - {n}x for x = {n + 2}.", $"{2 * n + 3}", $"{2 * n + 4}", $"{2 * n + 6}", $"{2 * n + 2}", 1, MathSubject.Algebra, QuestionDifficulty.Advanced);
             Add($"Factorize x² - {n * n}.", $"(x - {n})(x + {n})", $"(x - {n})²", $"x(x - {n})", $"(x + {n})²", 0, MathSubject.Algebra, QuestionDifficulty.Advanced);
             Add($"If y = 3x + {n}, find y when x = 2.", $"{n + 3}", $"{n + 6}", $"{n + 9}", $"{n + 12}", 1, MathSubject.Algebra, QuestionDifficulty.Basic);
             Add($"Simplify: x^{n} × x².", $"x^{n}", $"x^{n + 2}", $"x^{n * 2}", $"x²", 1, MathSubject.Algebra, QuestionDifficulty.Advanced);
@@ -361,8 +361,8 @@ public sealed class AcademicQuestionBank
         {
             Add($"Calculate 10% of {n * 100}.", (n * 5).ToString(), (n * 10).ToString(), (n * 15).ToString(), (n * 20).ToString(), 1, MathSubject.Mathematics11, QuestionDifficulty.Basic);
             Add($"Simplify the fraction {n * 2}/{n * 4}.", "1/4", "1/2", "2/3", "3/4", 1, MathSubject.Mathematics11, QuestionDifficulty.Basic);
-            Add($"Find the perimeter of a square with side {n} cm.", (n * 2).ToString() + " cm", (n * 3).ToString() + " cm", (n * 4).ToString() + " cm", (n * n).ToString() + " cm", 2, MathSubject.Mathematics11, QuestionDifficulty.Basic);
-            Add($"Find the area of a rectangle {n} cm long and 3 cm wide.", (n + 3).ToString() + " cm²", (n * 3).ToString() + " cm²", (n * 6).ToString() + " cm²", (n * n).ToString() + " cm²", 1, MathSubject.Mathematics11, QuestionDifficulty.Basic);
+            Add($"Find the perimeter of a square with side {n} cm.", (n * 4).ToString() + " cm", (n * 3).ToString() + " cm", (n * 2).ToString() + " cm", (n * 4 + 1).ToString() + " cm", 0, MathSubject.Mathematics11, QuestionDifficulty.Basic);
+            Add($"Find the area of a rectangle {n} cm long and 3 cm wide.", (n * 3).ToString() + " cm²", (n + 3).ToString() + " cm²", (n * 4).ToString() + " cm²", (n * 5).ToString() + " cm²", 0, MathSubject.Mathematics11, QuestionDifficulty.Basic);
             Add($"Find the mean of {n}, {n + 2}, and {n + 4}.", (n + 1).ToString(), (n + 2).ToString(), (n + 3).ToString(), (n + 4).ToString(), 2, MathSubject.Mathematics11, QuestionDifficulty.Basic);
             Add($"A price of Rs. {n * 100} increases by 10%. What is the new price?", (n * 105).ToString(), (n * 110).ToString(), (n * 120).ToString(), (n * 90).ToString(), 1, MathSubject.Mathematics11, QuestionDifficulty.Basic);
             Add($"Convert {n * 1000} metres into kilometres.", (n * 10).ToString() + " km", (n * 100).ToString() + " km", n.ToString() + " km", (n * 1000).ToString() + " km", 2, MathSubject.Mathematics11, QuestionDifficulty.Basic);
