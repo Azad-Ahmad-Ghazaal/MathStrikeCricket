@@ -439,4 +439,79 @@ public sealed class ScoringRulesTests
         Assert.False(rules.IsFreeHitPending);
     }
 
+
+    [Fact]
+    public void OddRunsOnSixthLegalBall_ApplyOverEndRotationAfterRunRotation()
+    {
+        var battingOrder = CreateBattingOrder();
+        var firstBowler = NewPlayer("Bowler 1");
+        var secondBowler = NewPlayer("Bowler 2");
+        var scorecard = new InningsScorecard(
+            battingOrder,
+            new[] { firstBowler, secondBowler },
+            2);
+        var openingStriker = scorecard.Striker;
+        var openingNonStriker = scorecard.NonStriker;
+
+        for (int ball = 0; ball < 5; ball++)
+            scorecard.RecordDotBall();
+
+        scorecard.RecordRuns(1);
+
+        // The odd run swaps ends, then the end of the over swaps them again.
+        Assert.Same(openingStriker, scorecard.Striker);
+        Assert.Same(openingNonStriker, scorecard.NonStriker);
+        Assert.Same(secondBowler, scorecard.CurrentBowler?.Player);
+        Assert.Equal(6, scorecard.LegalBallsBowled);
+    }
+
+    [Fact]
+    public void WideAndNoBallAfterFiveLegalBalls_DoNotEndOverOrChangeBowler()
+    {
+        var firstBowler = NewPlayer("Bowler 1");
+        var secondBowler = NewPlayer("Bowler 2");
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { firstBowler, secondBowler },
+            2);
+
+        for (int ball = 0; ball < 5; ball++)
+            scorecard.RecordDotBall();
+
+        scorecard.RecordWide();
+        scorecard.RecordNoBall(1);
+
+        Assert.Equal(5, scorecard.LegalBallsBowled);
+        Assert.Same(firstBowler, scorecard.CurrentBowler?.Player);
+
+        scorecard.RecordDotBall();
+
+        Assert.Equal(6, scorecard.LegalBallsBowled);
+        Assert.Same(secondBowler, scorecard.CurrentBowler?.Player);
+        Assert.Equal(2, scorecard.TotalExtras);
+        Assert.Equal(6, scorecard.Bowlers[0].LegalBalls);
+    }
+
+    [Fact]
+    public void InningsSummary_IncludesBattingExtrasAndBowlingFigures()
+    {
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1"), NewPlayer("Bowler 2") },
+            2);
+
+        scorecard.RecordRuns(4);
+        scorecard.RecordWide();
+        scorecard.RecordNoBall(2);
+        scorecard.RecordWicket("caught");
+
+        string summary = scorecard.BuildSummary();
+
+        Assert.Contains("INNINGS TOTAL: 8/1", summary);
+        Assert.Contains("BATTER RUNS: 6", summary);
+        Assert.Contains("Extras: 2", summary);
+        Assert.Contains("BOWLING", summary);
+        Assert.Contains("Bowler 1", summary);
+    }
+
 }
