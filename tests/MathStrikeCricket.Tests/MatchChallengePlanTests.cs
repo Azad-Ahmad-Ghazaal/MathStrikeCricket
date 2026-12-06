@@ -1,0 +1,54 @@
+using MathStrikeCricket.Models;
+using MathStrikeCricket.Services;
+using Xunit;
+
+namespace MathStrikeCricket.Tests;
+
+public sealed class MatchChallengePlanTests
+{
+    private static MatchChallengePlan Plan => MatchChallengePlanCatalog.GetForLevel(11);
+
+    [Fact]
+    public void LevelEleven_CombinesBowlingOpeningBattingOpeningAndBattingFinish()
+    {
+        Assert.Collection(Plan.Stages,
+            stage => Assert.Equal(ChallengePerspective.Bowling, stage.Perspective),
+            stage => Assert.Equal(ChallengeStageAction.AutoSimulate, stage.Action),
+            stage => Assert.Equal(ChallengePerspective.Batting, stage.Perspective),
+            stage => Assert.Equal(ChallengeStageAction.AutoSimulate, stage.Action),
+            stage => Assert.Equal(ChallengePerspective.Batting, stage.Perspective));
+    }
+
+    [Fact]
+    public void FirstInnings_AsksBowlingTasksUntilFourWickets()
+    {
+        var beforeFourthWicket = MatchChallengePlanCatalog.Resolve(Plan, 1, 42, 3, 120);
+        var atFourthWicket = MatchChallengePlanCatalog.Resolve(Plan, 1, 43, 4, 120);
+
+        Assert.Equal(ChallengeStageStatus.ActiveChallenge, beforeFourthWicket.Status);
+        Assert.Equal(ChallengePerspective.Bowling, beforeFourthWicket.Stage!.Perspective);
+        Assert.Equal(ChallengeStageStatus.AutoSimulation, atFourthWicket.Status);
+        Assert.Equal(ChallengeStageAction.AutoSimulate, atFourthWicket.Stage!.Action);
+    }
+
+    [Fact]
+    public void SecondInnings_AsksAtStartSkipsMiddleAndReturnsForLatePressure()
+    {
+        var opening = MatchChallengePlanCatalog.Resolve(Plan, 2, 5, 0, 152);
+        var middle = MatchChallengePlanCatalog.Resolve(Plan, 2, 60, 0, 90);
+        var late = MatchChallengePlanCatalog.Resolve(Plan, 2, 105, 1, 20);
+
+        Assert.Equal(ChallengePerspective.Batting, opening.Stage!.Perspective);
+        Assert.Equal(ChallengeStageStatus.AutoSimulation, middle.Status);
+        Assert.Equal(ChallengeStageAction.AutoSimulate, middle.Stage!.Action);
+        Assert.Equal(ChallengePerspective.Batting, late.Stage!.Perspective);
+    }
+
+    [Fact]
+    public void CompletedMatch_ReturnsCompletedStatus()
+    {
+        var decision = MatchChallengePlanCatalog.Resolve(Plan, 2, 107, 0, 0, inningsComplete: true);
+        Assert.Equal(ChallengeStageStatus.MatchComplete, decision.Status);
+        Assert.Null(decision.Stage);
+    }
+}
