@@ -160,7 +160,16 @@ public sealed class InningsScorecard
         Striker.Dismiss(dismissal);
         CurrentBowler?.RecordDelivery(0, true);
         // Do not introduce an eleventh batter after the tenth wicket; the innings is all out.
-        Striker = WicketsLost >= 10 ? null : BringInNextBatter();
+        if (WicketsLost >= 10)
+        {
+            // With ten wickets down, neither batter remains at the crease.
+            Striker = null;
+            NonStriker = null;
+        }
+        else
+        {
+            Striker = BringInNextBatter();
+        }
         FinishDelivery();
     }
 
@@ -181,6 +190,9 @@ public sealed class InningsScorecard
     /// <summary>Records wide extras without charging the batter or consuming a legal ball.</summary>
     public void RecordWide(int wideRuns = 1)
     {
+        // Ignore any late UI event after the innings has ended.
+        if (Striker is null) return;
+
         int extras = Math.Max(1, wideRuns);
         Wides += extras;
         CurrentBowler?.RecordExtra(extras);
