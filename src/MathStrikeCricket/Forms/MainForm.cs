@@ -363,7 +363,6 @@ public sealed class MainForm : Form
             option.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
             option.TextAlign = ContentAlignment.MiddleCenter;
             StyleButton(option);
-            option.Click -= OptionButtonClick;
             option.Click += (_, _) => SubmitSelectedOption(optionIndex);
             panel.Controls.Add(option);
         }
