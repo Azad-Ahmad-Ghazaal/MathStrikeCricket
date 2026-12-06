@@ -10,7 +10,7 @@ namespace MathStrikeCricket.Forms;
 public sealed class MainForm : Form
 {
     private readonly IReadOnlyList<Team> _teams = TeamCatalog.GetTeams();
-    private readonly QuestionGenerator _questions = new();
+    private readonly AcademicQuestionBank _questions = new();
     private MatchEngine? _match;
     private MatchConfiguration _configuration = new();
 
@@ -25,7 +25,7 @@ public sealed class MainForm : Form
     private ChallengeSituation? _challengeSituation;
     private bool _isBowlingChallenge;
 
-    private int _correctAnswer;
+    private MathQuestion? _currentQuestion;
     private int _secondsLeft;
     // Saved seconds from quick answers form a shared time bank for later questions.
     private int _timeBankSeconds;
@@ -41,8 +41,9 @@ public sealed class MainForm : Form
     private readonly Label _timerLabel = new();
     private readonly Label _score = new();
     private readonly Label _targetInfo = new();
-    private readonly TextBox _answer = new();
-    private readonly Button _submit = new();
+    private readonly Button[] _optionButtons = Enumerable.Range(0, 4).Select(_ => new Button()).ToArray();
+    private readonly Button _skipQuestion = new();
+    private readonly Label _questionMeta = new();
     private readonly Panel _content = new();
 
     public MainForm()
@@ -347,19 +348,34 @@ public sealed class MainForm : Form
         _timerLabel.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_timerLabel);
 
-        _answer.SetBounds(180, 420, 460, 54);
-        _answer.Font = new Font("Segoe UI", 19F);
-        _answer.PlaceholderText = "Type your answer here";
-        panel.Controls.Add(_answer);
+        _questionMeta.SetBounds(50, 390, 720, 28);
+        _questionMeta.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _questionMeta.ForeColor = Color.FromArgb(90, 105, 120);
+        _questionMeta.TextAlign = ContentAlignment.MiddleCenter;
+        panel.Controls.Add(_questionMeta);
 
-        _submit.SetBounds(300, 500, 220, 54);
-        _submit.Text = "SUBMIT ANSWER";
-        StyleButton(_submit);
-        _submit.Click -= SubmitButtonClick;
-        _submit.Click += SubmitButtonClick;
-        panel.Controls.Add(_submit);
+        // Four large MCQ buttons replace the old numeric-only answer textbox.
+        for (int index = 0; index < _optionButtons.Length; index++)
+        {
+            int optionIndex = index;
+            Button option = _optionButtons[index];
+            option.SetBounds(index % 2 == 0 ? 75 : 425, 435 + (index / 2) * 82, 320, 66);
+            option.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+            option.TextAlign = ContentAlignment.MiddleCenter;
+            StyleButton(option);
+            option.Click -= OptionButtonClick;
+            option.Click += (_, _) => SubmitSelectedOption(optionIndex);
+            panel.Controls.Add(option);
+        }
 
-        _status.SetBounds(50, 585, 720, 48);
+        _skipQuestion.SetBounds(300, 610, 220, 48);
+        _skipQuestion.Text = "SKIP QUESTION";
+        StyleButton(_skipQuestion);
+        _skipQuestion.Click -= SkipQuestionClick;
+        _skipQuestion.Click += SkipQuestionClick;
+        panel.Controls.Add(_skipQuestion);
+
+        _status.SetBounds(50, 675, 720, 48);
         _status.Font = new Font("Segoe UI", 12F);
         _status.TextAlign = ContentAlignment.MiddleCenter;
         _status.ForeColor = Color.FromArgb(35, 112, 145);
@@ -378,46 +394,51 @@ public sealed class MainForm : Form
             return;
         }
 
-        // Questions are presented without pitch, player, shot or delivery controls.
-        DifficultyLevel difficulty = _configuration.Difficulty;
-        var generatedQuestion = _questions.Create(difficulty);
-        _correctAnswer = generatedQuestion.Answer;
-        _question.Text = generatedQuestion.Text;
-        _answer.Clear();
-        _answer.Enabled = true;
-        _submit.Enabled = true;
+        // Pull one shuffled MCQ. No question repeats until the complete 200-item bank is used.
+        _currentQuestion = _questions.GetNextQuestion();
+        if (_currentQuestion is null) return;
+
+        _question.Text = _currentQuestion.Prompt;
+        _question.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
+        _questionMeta.Text =
+            $"{_currentQuestion.Subject}  •  {_currentQuestion.Difficulty}  •  " +
+            $"QUESTION {_questions.UsedQuestions}/{_questions.TotalQuestions}  •  " +
+            $"POSSIBLE RUNS: {_currentQuestion.RunsOnCorrectAnswer}";
+        for (int index = 0; index < _optionButtons.Length; index++)
+        {
+            _optionButtons[index].Text = $"{(char)('A' + index)}.  {_currentQuestion.Options[index]}";
+            _optionButtons[index].Enabled = true;
+        }
+        _skipQuestion.Enabled = true;
         _secondsLeft = _configuration.QuestionTimeSeconds;
         UpdateTimerLabel();
         _timer.Start();
         _status.Text = _selectedLevel?.LevelNumber == 11
             ? GetLevelElevenStageDescription()
-            : $"Difficulty: {difficulty} • Take your time and solve the question.";
-        _answer.Focus();
+            : "Choose the correct option. Numerical and conceptual questions are mixed.";
     }
 
-    private void SubmitButtonClick(object? sender, EventArgs e) => CheckAnswer();
-
-    private void CheckAnswer()
+    private void SubmitSelectedOption(int selectedOptionIndex)
     {
-        if (_match is null || _inningsFinished) return;
+        if (_currentQuestion is null || _match is null || _inningsFinished) return;
+        CheckAnswer(selectedOptionIndex);
+    }
 
-        if (!int.TryParse(_answer.Text.Trim(), out int entered))
-        {
-            _status.Text = "Enter a valid whole number.";
-            return;
-        }
+    private void CheckAnswer(int selectedOptionIndex)
+    {
+        if (_match is null || _inningsFinished || _currentQuestion is null) return;
+        bool isCorrect = _currentQuestion.IsCorrect(selectedOptionIndex);
 
         _timer.Stop();
         // Any unused part of the 60-second question allowance is saved for later.
         if (_secondsLeft > 0)
             _timeBankSeconds += _secondsLeft;
         _secondsLeft = 0;
-        _answer.Enabled = false;
-        _submit.Enabled = false;
+        SetQuestionControlsEnabled(false);
 
         if (_isBowlingChallenge)
         {
-            if (entered == _correctAnswer)
+            if (isCorrect)
             {
                 _match.AddWicket();
                 
@@ -427,26 +448,58 @@ public sealed class MainForm : Form
             {
                 _match.AddRuns(2);
                 
-                _status.Text = $"Not quite. Correct answer: {_correctAnswer}. +2 runs to batting side.";
+                _status.Text = $"Not quite. Correct option: {_currentQuestion.Options[_currentQuestion.CorrectOptionIndex]}. +2 runs to batting side.";
             }
         }
-        else if (entered == _correctAnswer)
+        else if (isCorrect)
         {
-            // A correct batting answer directly earns two runs; no shot selection is required.
-            _match.AddRuns(2);
-            
-            _status.Text = "Correct answer! +2 runs.";
+            // The bank assigns single, double, four or six scoring value to each MCQ.
+            int runs = _currentQuestion.RunsOnCorrectAnswer;
+            _match.AddRuns(runs);
+            _status.Text = $"Correct answer! +{runs} runs.";
         }
         else
         {
             _match.AddWicket();
             
-            _status.Text = $"Incorrect. Correct answer: {_correctAnswer}. WICKET!";
+            _status.Text = $"Incorrect. Correct option: {_currentQuestion.Options[_currentQuestion.CorrectOptionIndex]}. WICKET!";
         }
 
         if (AdvanceLevelElevenPhaseIfNeeded())
             return;
 
+        UpdateScore();
+        NextQuestion();
+    }
+
+    private void SetQuestionControlsEnabled(bool enabled)
+    {
+        foreach (Button option in _optionButtons)
+            option.Enabled = enabled;
+        _skipQuestion.Enabled = enabled;
+    }
+
+    private void SkipQuestionClick(object? sender, EventArgs e) => SkipQuestion();
+
+    /// <summary>Skipping consumes the current ball without revealing or scoring the answer.</summary>
+    private void SkipQuestion()
+    {
+        if (_match is null || _inningsFinished || _currentQuestion is null) return;
+        _timer.Stop();
+        SetQuestionControlsEnabled(false);
+
+        if (_isBowlingChallenge)
+        {
+            _match.AddRuns(1);
+            _status.Text = "Question skipped. Batting side receives 1 run.";
+        }
+        else
+        {
+            _match.AddDotBall();
+            _status.Text = "Question skipped. Dot ball — no runs and no wicket.";
+        }
+
+        if (AdvanceLevelElevenPhaseIfNeeded()) return;
         UpdateScore();
         NextQuestion();
     }
@@ -478,17 +531,18 @@ public sealed class MainForm : Form
     {
         if (_match is null || _inningsFinished) return;
         _timer.Stop();
+        SetQuestionControlsEnabled(false);
         if (_isBowlingChallenge)
         {
             _match.AddRuns(1);
             
-            _status.Text = $"Time is up. Correct answer: {_correctAnswer}. +1 run.";
+            _status.Text = $"Time is up. Correct option: {_currentQuestion?.Options[_currentQuestion.CorrectOptionIndex]}. +1 run.";
         }
         else
         {
             _match.AddDotBall();
             
-            _status.Text = $"Time is up. Correct answer: {_correctAnswer}. No runs.";
+            _status.Text = $"Time is up. Correct option: {_currentQuestion?.Options[_currentQuestion.CorrectOptionIndex]}. No runs.";
         }
         if (AdvanceLevelElevenPhaseIfNeeded())
             return;
