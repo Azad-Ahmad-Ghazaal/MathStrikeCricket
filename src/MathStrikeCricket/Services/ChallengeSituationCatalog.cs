@@ -2,29 +2,27 @@ using MathStrikeCricket.Models;
 
 namespace MathStrikeCricket.Services;
 
-/// <summary>
-/// Supplies the campaign's ten wicket-pressure situations. Each level begins at its
-/// own match state, so the player solves the stated chase rather than replaying a full innings.
-/// </summary>
+/// <summary>Ten achievable preset challenges: five batting and five bowling.</summary>
 public static class ChallengeSituationCatalog
 {
-    // Levels intentionally cover every starting wicket count from 0 through 9.
-    private static readonly IReadOnlyDictionary<int, (int Runs, int Wickets, int OversBowled, int BallsInOver, int Target)> Situations =
-        new Dictionary<int, (int, int, int, int, int)>
+    // Runs, wickets, overs bowled, balls in over, target, player perspective.
+    // Bowling levels represent an opponent chasing the player's defended total.
+    private static readonly IReadOnlyDictionary<int, (int Runs, int Wickets, int Overs, int Balls, int Target, ChallengePerspective Perspective)> Situations =
+        new Dictionary<int, (int, int, int, int, int, ChallengePerspective)>
         {
-            [1] = (35, 0, 5, 0, 160),
-            [2] = (64, 1, 8, 0, 180),
-            [3] = (90, 2, 12, 0, 220),
-            [4] = (118, 3, 20, 0, 250),
-            [5] = (140, 4, 30, 0, 275),
-            [6] = (155, 5, 16, 0, 190),
-            [7] = (170, 6, 40, 0, 240),
-            [8] = (175, 7, 18, 0, 230),
-            [9] = (190, 8, 48, 0, 260),
-            [11] = (159, 9, 19, 0, 260)
+            [1] = (35, 0, 5, 0, 160, ChallengePerspective.Batting),
+            [2] = (120, 2, 16, 0, 160, ChallengePerspective.Bowling),
+            [3] = (180, 2, 30, 0, 270, ChallengePerspective.Batting),
+            [4] = (220, 4, 38, 0, 285, ChallengePerspective.Bowling),
+            [5] = (140, 4, 30, 0, 250, ChallengePerspective.Batting),
+            [6] = (150, 5, 16, 0, 180, ChallengePerspective.Bowling),
+            [7] = (170, 6, 40, 0, 240, ChallengePerspective.Batting),
+            [8] = (115, 7, 16, 0, 145, ChallengePerspective.Bowling),
+            [9] = (190, 8, 40, 0, 250, ChallengePerspective.Batting),
+            [11] = (135, 9, 18, 0, 155, ChallengePerspective.Bowling)
         };
 
-    /// <summary>Creates the selected level's challenge from its campaign fixture.</summary>
+    /// <summary>Creates a playable challenge using the fixture's match format.</summary>
     public static ChallengeSituation GetForLevel(int levelNumber)
     {
         MatchLevelDefinition level = MatchLevelCatalog.GetLevel(levelNumber);
@@ -48,18 +46,16 @@ public static class ChallengeSituationCatalog
             InningsOvers = inningsOvers,
             CurrentRuns = state.Runs,
             WicketsLost = state.Wickets,
-            BallsBowled = (state.OversBowled * 6) + state.BallsInOver,
-            Target = state.Target
+            BallsBowled = state.Overs * 6 + state.Balls,
+            Target = state.Target,
+            Perspective = state.Perspective
         };
-
         situation.Validate();
         return situation;
     }
 
-    /// <summary>Returns the campaign situations in the same order as the level catalogue.</summary>
+    /// <summary>Returns campaign situations in level order.</summary>
     public static IReadOnlyList<ChallengeSituation> GetAll() =>
-        MatchLevelCatalog.GetLevels()
-            .OrderBy(level => level.LevelNumber)
-            .Select(level => GetForLevel(level.LevelNumber))
-            .ToList();
+        MatchLevelCatalog.GetLevels().OrderBy(level => level.LevelNumber)
+            .Select(level => GetForLevel(level.LevelNumber)).ToList();
 }
