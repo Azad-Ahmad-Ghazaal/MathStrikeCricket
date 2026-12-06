@@ -102,7 +102,8 @@ public sealed class MainForm : Form
         _content.Controls.Clear();
         IReadOnlyList<MatchLevelDefinition> levels = MatchLevelCatalog.GetLevels().OrderBy(level => level.LevelNumber).ToList();
         IReadOnlySet<int> completed = LevelProgressStore.GetCompletedLevels();
-        int unlockedCount = Math.Min(levels.Count, ((completed.Count / 5) + 1) * 5);
+        int unlockedCount = LevelProgressStore.GetUnlockedCount(
+            levels.Select(level => level.LevelNumber).ToArray(), completed);
         var panel = CreateCard();
         panel.Controls.Add(Heading("SELECT A LEVEL", 18, 25));
         panel.Controls.Add(Heading($"Completed: {completed.Count}/{levels.Count}    •    Unlocked: {unlockedCount}/{levels.Count}", 66, 13));
