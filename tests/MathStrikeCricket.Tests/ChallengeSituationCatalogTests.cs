@@ -16,14 +16,15 @@ public sealed class ChallengeSituationCatalogTests
     }
 
     [Fact]
-    public void CampaignSituations_CoverZeroThroughNineWickets()
+    public void CampaignSituations_UseDifferentWicketPressures()
     {
-        var wickets = ChallengeSituationCatalog.GetAll()
-            .Select(item => item.WicketsLost)
-            .OrderBy(value => value)
-            .ToArray();
-
-        Assert.Equal(Enumerable.Range(0, 10), wickets);
+        var wickets = ChallengeSituationCatalog.GetAll().Select(item => item.WicketsLost).ToArray();
+        Assert.Contains(0, wickets);
+        Assert.Contains(4, wickets);
+        Assert.Contains(7, wickets);
+        Assert.Contains(8, wickets);
+        Assert.Contains(9, wickets);
+        Assert.True(wickets.Distinct().Count() >= 7);
     }
 
     [Fact]
@@ -39,17 +40,36 @@ public sealed class ChallengeSituationCatalogTests
     }
 
     [Fact]
-    public void LevelEleven_StartsWithNineWicketsAndOneOverRemaining()
+    public void CampaignHasFiveBattingAndFiveBowlingChallenges()
+    {
+        var situations = ChallengeSituationCatalog.GetAll();
+        Assert.Equal(5, situations.Count(item => item.Perspective == MathStrikeCricket.Models.ChallengePerspective.Batting));
+        Assert.Equal(5, situations.Count(item => item.Perspective == MathStrikeCricket.Models.ChallengePerspective.Bowling));
+    }
+
+    [Fact]
+    public void BowlingChallengesRemainWithinAchievablePressureRanges()
+    {
+        foreach (var situation in ChallengeSituationCatalog.GetAll()
+                     .Where(item => item.Perspective == MathStrikeCricket.Models.ChallengePerspective.Bowling))
+        {
+            Assert.InRange(situation.RunsRequired, 15, 90);
+            Assert.True(situation.BallsRemaining >= 12);
+        }
+    }
+
+    [Fact]
+    public void LevelElevenIsAOneWicketTwoOverBowlingDefence()
     {
         var situation = ChallengeSituationCatalog.GetForLevel(11);
-
-        Assert.Equal(159, situation.CurrentRuns);
+        Assert.Equal(MathStrikeCricket.Models.ChallengePerspective.Bowling, situation.Perspective);
+        Assert.Equal(135, situation.CurrentRuns);
         Assert.Equal(9, situation.WicketsLost);
         Assert.Equal(1, situation.WicketsRemaining);
-        Assert.Equal(260, situation.Target);
-        Assert.Equal(101, situation.RunsRequired);
-        Assert.Equal(6, situation.BallsRemaining);
-        Assert.Equal(19, situation.CompletedOvers);
+        Assert.Equal(155, situation.Target);
+        Assert.Equal(20, situation.RunsRequired);
+        Assert.Equal(12, situation.BallsRemaining);
+        Assert.Equal(18, situation.CompletedOvers);
     }
 
     [Fact]
