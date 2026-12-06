@@ -36,10 +36,23 @@ public sealed class MatchEngine
             ? "0.00"
             : (RunsRequired * 6.0 / BallsRemaining).ToString("0.00");
 
-    public MatchEngine(int oversLimit)
+    public MatchEngine(
+        int oversLimit,
+        int initialRuns = 0,
+        int initialWickets = 0,
+        int initialLegalBalls = 0)
     {
         // Keep the innings length within a sensible one-day match range.
         OversLimit = Math.Clamp(oversLimit, 1, 90);
+
+        // Challenge levels can begin part-way through an innings.
+        if (initialRuns < 0 || initialWickets is < 0 or > 10 ||
+            initialLegalBalls < 0 || initialLegalBalls > OversLimit * 6)
+            throw new ArgumentOutOfRangeException(nameof(initialRuns), "The starting innings state is invalid.");
+
+        Runs = initialRuns;
+        Wickets = initialWickets;
+        LegalBalls = initialLegalBalls;
     }
 
     public void AddRuns(int runs)
