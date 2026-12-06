@@ -29,6 +29,8 @@ public sealed class MatchChallengeStage
     public int InningsNumber { get; init; }
     public ChallengeStageAction Action { get; init; }
     public ChallengePerspective? Perspective { get; init; }
+    public int? StartAfterWicketsLost { get; init; }
+    public int? StartAfterLegalBalls { get; init; }
     public int? EndAfterWicketsLost { get; init; }
     public int? EndAfterLegalBalls { get; init; }
     public int? StartWhenBallsRemainingAtMost { get; init; }
@@ -43,7 +45,9 @@ public sealed class MatchChallengeStage
             throw new InvalidOperationException("An active challenge stage needs a batting or bowling perspective.");
         if (Action == ChallengeStageAction.AutoSimulate && Perspective is not null)
             throw new InvalidOperationException("An auto-simulation stage cannot have a player perspective.");
-        if (EndAfterWicketsLost is < 0 or > 10 ||
+        if (StartAfterWicketsLost is < 0 or > 10 ||
+            StartAfterLegalBalls is < 0 or > inningsOvers * 6 ||
+            EndAfterWicketsLost is < 0 or > 10 ||
             EndAfterLegalBalls is < 0 or > inningsOvers * 6 ||
             StartWhenBallsRemainingAtMost is < 0 or > inningsOvers * 6 ||
             StartWhenRunsRequiredAtMost is < 0)
