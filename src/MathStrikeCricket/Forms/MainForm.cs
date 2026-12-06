@@ -552,9 +552,15 @@ public sealed class MainForm : Form
         _wide.Enabled = false;
         if (_isBowlingChallenge)
         {
-            // Correct bowling calculations take a wicket; mistakes let the batter score.
-            _deliveryRules.ConsumeFreeHit();
-            if (entered == _correctAnswer)
+            // Correct bowling calculations take a wicket unless the delivery is a free hit.
+            bool wasFreeHit = _deliveryRules.ConsumeFreeHit();
+            if (entered == _correctAnswer && wasFreeHit)
+            {
+                _match.AddDotBall();
+                _scorecard?.RecordDotBall();
+                _status.Text = "Correct answer, but it is a FREE HIT: no wicket.";
+            }
+            else if (entered == _correctAnswer)
             {
                 _match.AddWicket();
                 _scorecard?.RecordWicket("bowled by challenge");
