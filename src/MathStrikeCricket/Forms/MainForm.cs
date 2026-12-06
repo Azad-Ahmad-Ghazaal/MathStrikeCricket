@@ -96,9 +96,11 @@ public sealed class MainForm : Form
         int unlockedCount = LevelProgressStore.GetUnlockedCount(
             levels.Select(level => level.LevelNumber).ToArray(), completed);
         var panel = CreateCard();
-        panel.Controls.Add(Heading("SELECT A LEVEL", 18, 25));
-        panel.Controls.Add(Heading($"Completed: {completed.Count}/{levels.Count}    •    Unlocked: {unlockedCount}/{levels.Count}", 66, 13));
-        panel.Controls.Add(Heading(BuildCampaignProgressText(levels, completed, unlockedCount), 88, 12));
+        // Keep the three information rows separate from the level grid.
+        // The previous fixed positions overlapped the batch text with the first row of buttons.
+        panel.Controls.Add(Heading("SELECT A LEVEL", 12, 25));
+        panel.Controls.Add(Heading($"Completed: {completed.Count}/{levels.Count}    •    Unlocked: {unlockedCount}/{levels.Count}", 58, 13));
+        panel.Controls.Add(Heading(BuildCampaignProgressText(levels, completed, unlockedCount), 98, 11));
         for (int index = 0; index < levels.Count; index++)
         {
             MatchLevelDefinition level = levels[index];
@@ -111,7 +113,7 @@ public sealed class MainForm : Form
                 Text = unlocked
                     ? $"LEVEL {level.LevelNumber:00}  {(isCompleted ? "✓ COMPLETED" : string.Empty)}\r\n{level.Year} • {level.TeamA} vs {level.TeamB}"
                     : $"LEVEL {level.LevelNumber:00}  •  LOCKED\r\nComplete the previous five levels",
-                Bounds = new Rectangle(55 + column * 365, 125 + row * 125, 340, 92),
+                Bounds = new Rectangle(55 + column * 365, 150 + row * 110, 340, 82),
                 Enabled = unlocked,
                 BackColor = isCompleted ? Color.FromArgb(218, 241, 230) : unlocked ? Color.FromArgb(45, 132, 112) : Color.FromArgb(224, 230, 236),
                 ForeColor = isCompleted ? Color.FromArgb(30, 95, 70) : unlocked ? Color.White : Color.FromArgb(105, 115, 125),
@@ -714,23 +716,32 @@ public sealed class MainForm : Form
         string result = matchResult.Summary;
         string winnerLine = matchResult.WinnerLine;
 
-        // Completing both innings marks this campaign level as completed, regardless of result.
+        // A level is passed only when the player's side (the chasing side) wins.
+        // Merely finishing both innings must never unlock the next campaign batch.
+        bool levelPassed = string.Equals(
+            matchResult.WinnerLine, _chasingTeam.Name, StringComparison.OrdinalIgnoreCase);
+
         IReadOnlyList<MatchLevelDefinition> campaignLevels = MatchLevelCatalog.GetLevels()
             .OrderBy(level => level.LevelNumber).ToList();
         IReadOnlySet<int> completedBefore = LevelProgressStore.GetCompletedLevels();
         int unlockedBefore = LevelProgressStore.GetUnlockedCount(
             campaignLevels.Select(level => level.LevelNumber).ToArray(), completedBefore);
-        if (_selectedLevel is not null) LevelProgressStore.MarkCompleted(_selectedLevel.LevelNumber);
+        if (levelPassed && _selectedLevel is not null)
+            LevelProgressStore.MarkCompleted(_selectedLevel.LevelNumber);
         IReadOnlySet<int> completedAfter = LevelProgressStore.GetCompletedLevels();
         int unlockedAfter = LevelProgressStore.GetUnlockedCount(
             campaignLevels.Select(level => level.LevelNumber).ToArray(), completedAfter);
-        string campaignMessage = unlockedAfter > unlockedBefore
+        string campaignMessage = levelPassed && unlockedAfter > unlockedBefore
             ? "NEXT FIVE LEVELS UNLOCKED!"
             : BuildCampaignProgressText(campaignLevels, completedAfter, unlockedAfter);
 
         _content.Controls.Clear();
         var panel = CreateCard();
-        panel.Controls.Add(Heading($"LEVEL {_selectedLevel?.LevelNumber:00} COMPLETE", 24, 25));
+        panel.Controls.Add(Heading(
+            levelPassed
+                ? $"LEVEL {_selectedLevel?.LevelNumber:00} PASSED"
+                : $"LEVEL {_selectedLevel?.LevelNumber:00} NOT PASSED",
+            24, 25));
         panel.Controls.Add(Heading(result, 105, 22));
         panel.Controls.Add(Heading($"Winner: {winnerLine}", 165, 18));
         if (_isChallengeMode && _challengeSituation is not null)
