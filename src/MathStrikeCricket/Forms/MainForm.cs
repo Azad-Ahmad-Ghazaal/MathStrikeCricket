@@ -223,7 +223,7 @@ public sealed class MainForm : Form
         };
 
         // Level 11 uses its complete five-phase match plan; other levels keep their preset challenge.
-        if (_selectedLevel.LevelNumber == 11)
+        if (_selectedLevel?.LevelNumber == 11)
         {
             _isBowlingChallenge = true;
             _isSecondInnings = false;
