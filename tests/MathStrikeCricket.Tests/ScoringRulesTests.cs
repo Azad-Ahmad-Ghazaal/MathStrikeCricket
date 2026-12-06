@@ -368,7 +368,8 @@ public sealed class ScoringRulesTests
         Assert.Equal("Batter 2", scorecard.Batters[1].Player.Name);
         Assert.Equal("Batter 3", scorecard.Batters[2].Player.Name);
         Assert.Equal("Batter 4", scorecard.Batters[3].Player.Name);
-        Assert.Equal("Batter 4", scorecard.Striker?.Player.Name);
+        Assert.Equal("Batter 5", scorecard.Batters[4].Player.Name);
+        Assert.Equal("Batter 5", scorecard.Striker?.Player.Name);
         Assert.Equal(3, scorecard.WicketsLost);
     }
 
