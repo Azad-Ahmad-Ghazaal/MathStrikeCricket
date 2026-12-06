@@ -159,8 +159,7 @@ public sealed class InningsScorecard
         Striker.RecordBall(0);
         Striker.Dismiss(dismissal);
         CurrentBowler?.RecordDelivery(0, true);
-        // Ten wickets means the side is all out; the eleventh player is never sent in.
-        Striker = WicketsLost >= 10 ? null : BringInNextBatter();
+        Striker = BringInNextBatter();
         FinishDelivery();
     }
 
