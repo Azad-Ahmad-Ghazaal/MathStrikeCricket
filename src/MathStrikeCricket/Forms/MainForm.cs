@@ -72,7 +72,7 @@ public sealed class MainForm : Form
         _timer.Tick += TimerTick;
 
         BuildLayout();
-        ShowSetup();
+        ShowLevelSelection();
     }
 
     private void BuildLayout()
@@ -94,72 +94,91 @@ public sealed class MainForm : Form
         Controls.Add(header);
     }
 
+    private MatchLevelDefinition? _selectedLevel;
+
+    /// <summary>Shows the campaign map; matches can only be started by selecting a level.</summary>
+    private void ShowLevelSelection()
+    {
+        _timer.Stop();
+        _inningsFinished = false;
+        _content.Controls.Clear();
+        IReadOnlyList<MatchLevelDefinition> levels = MatchLevelCatalog.GetLevels().OrderBy(level => level.LevelNumber).ToList();
+        IReadOnlySet<int> completed = LevelProgressStore.GetCompletedLevels();
+        int unlockedCount = Math.Min(levels.Count, ((completed.Count / 5) + 1) * 5);
+        var panel = CreateCard();
+        panel.Controls.Add(Heading("SELECT A LEVEL", 18, 25));
+        panel.Controls.Add(Heading($"Completed: {completed.Count}/{levels.Count}    •    Unlocked: {unlockedCount}/{levels.Count}", 66, 13));
+        for (int index = 0; index < levels.Count; index++)
+        {
+            MatchLevelDefinition level = levels[index];
+            bool unlocked = index < unlockedCount;
+            bool isCompleted = completed.Contains(level.LevelNumber);
+            int column = index % 2;
+            int row = index / 2;
+            var button = new Button
+            {
+                Text = unlocked
+                    ? $"LEVEL {level.LevelNumber:00}  {(isCompleted ? "✓ COMPLETED" : string.Empty)}\r\n{level.Year} • {level.TeamA} vs {level.TeamB}"
+                    : $"LEVEL {level.LevelNumber:00}  •  LOCKED\r\nComplete the previous five levels",
+                Bounds = new Rectangle(55 + column * 365, 125 + row * 125, 340, 92),
+                Enabled = unlocked,
+                BackColor = isCompleted ? Color.FromArgb(218, 241, 230) : unlocked ? Color.FromArgb(45, 132, 112) : Color.FromArgb(224, 230, 236),
+                ForeColor = isCompleted ? Color.FromArgb(30, 95, 70) : unlocked ? Color.White : Color.FromArgb(105, 115, 125),
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+                FlatStyle = FlatStyle.Flat
+            };
+            button.FlatAppearance.BorderSize = 0;
+            if (unlocked) button.Click += (_, _) => { _selectedLevel = level; ShowSetup(); };
+            panel.Controls.Add(button);
+        }
+        _content.Controls.Add(panel);
+    }
+
+    /// <summary>Loads the fixed fixture and format belonging to the selected campaign level.</summary>
     private void ShowSetup()
     {
+        if (_selectedLevel is null) { ShowLevelSelection(); return; }
         _timer.Stop();
         _isSecondInnings = false;
         _inningsFinished = false;
         _content.Controls.Clear();
-
-        var panel = CreateCard();
-        panel.Controls.Add(Heading("Match Setup", 28, 18));
-
-        AddField(panel, "Team A", _teamA, 82);
-        AddField(panel, "Team B", _teamB, 162);
-        AddField(panel, "Difficulty", _difficulty, 242);
-        AddField(panel, "Overs per innings", _overs, 322);
-        AddField(panel, "Batting advantage overs (start)", _battingPowerplayOvers, 402);
-        AddField(panel, "Bowling advantage overs (end)", _bowlingPowerplayOvers, 482);
-
-        // Populate the selectors from the local team catalog.
-        _teamA.Items.Clear();
-        _teamB.Items.Clear();
-        foreach (Team team in _teams)
+        Team? first = _teams.FirstOrDefault(team => team.Name.Equals(_selectedLevel.TeamA, StringComparison.OrdinalIgnoreCase));
+        Team? second = _teams.FirstOrDefault(team => team.Name.Equals(_selectedLevel.TeamB, StringComparison.OrdinalIgnoreCase));
+        if (first is null || second is null)
         {
-            _teamA.Items.Add(team);
-            _teamB.Items.Add(team);
+            MessageBox.Show("The teams for this level are not available in the local team catalogue.", "Level unavailable", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowLevelSelection();
+            return;
         }
-
-        _teamA.SelectedIndex = 0;
-        _teamB.SelectedIndex = 1;
-
+        var panel = CreateCard();
+        panel.Controls.Add(Heading($"LEVEL {_selectedLevel.LevelNumber:00}", 20, 24));
+        panel.Controls.Add(Heading($"{_selectedLevel.Year} • {_selectedLevel.MatchTitle}\r\n{_selectedLevel.TeamA} vs {_selectedLevel.TeamB}", 72, 15));
+        AddField(panel, "Team A", _teamA, 155);
+        AddField(panel, "Team B", _teamB, 225);
+        AddField(panel, "Difficulty", _difficulty, 295);
+        AddField(panel, "Overs per innings", _overs, 365);
+        AddField(panel, "Batting advantage overs", _battingPowerplayOvers, 435);
+        AddField(panel, "Bowling advantage overs", _bowlingPowerplayOvers, 505);
+        _teamA.Items.Clear(); _teamB.Items.Clear();
+        _teamA.Items.Add(first); _teamB.Items.Add(second);
+        _teamA.SelectedIndex = 0; _teamB.SelectedIndex = 0;
+        // Historical level fixtures are fixed; only difficulty and match settings are adjustable.
+        _teamA.Enabled = false; _teamB.Enabled = false;
         _difficulty.Items.Clear();
-        // The player-facing difficulty choices are Easy, Hard, and Expert only.
-        // Medium remains an internal powerplay adjustment, not a selectable mode.
         _difficulty.Items.AddRange([nameof(DifficultyLevel.Easy), nameof(DifficultyLevel.Hard), nameof(DifficultyLevel.Expert)]);
         _difficulty.SelectedItem = nameof(DifficultyLevel.Hard);
-        _overs.Minimum = 1;
-        _overs.Maximum = 90;
-        _overs.Value = 20;
-
-        _battingPowerplayOvers.Minimum = 0;
-        _battingPowerplayOvers.Maximum = 6;
-        _battingPowerplayOvers.Value = 6;
-        _bowlingPowerplayOvers.Minimum = 0;
-        _bowlingPowerplayOvers.Maximum = 6;
-        _bowlingPowerplayOvers.Value = 4;
-
-        var start = MakeButton("CONTINUE TO TOSS", 540, 54);
+        _overs.Minimum = 1; _overs.Maximum = 90;
+        _overs.Value = _selectedLevel.Format == CricketFormat.ODI ? 50 : 20;
+        _battingPowerplayOvers.Minimum = 0; _battingPowerplayOvers.Maximum = 6; _battingPowerplayOvers.Value = 6;
+        _bowlingPowerplayOvers.Minimum = 0; _bowlingPowerplayOvers.Maximum = 6; _bowlingPowerplayOvers.Value = 4;
+        var start = MakeButton("START THIS LEVEL • CONTINUE TO TOSS", 585, 54);
         start.Click += (_, _) => BeginToss();
         panel.Controls.Add(start);
-
-        // Only levels with verified player-by-player scorecards are offered here.
-        _verifiedHistoricalLevels = HistoricalScorecardCatalog.GetVerifiedScorecards()
-            .Select(scorecard => MatchLevelCatalog.GetLevel(scorecard.LevelNumber))
-            .OrderBy(level => level.LevelNumber)
-            .ToList();
-        _historicalLevel.Items.Clear();
-        foreach (MatchLevelDefinition level in _verifiedHistoricalLevels)
-            _historicalLevel.Items.Add($"LEVEL {level.LevelNumber:00} • {level.Year} {level.TeamA} vs {level.TeamB}");
-        if (_historicalLevel.Items.Count > 0) _historicalLevel.SelectedIndex = 0;
-
-        AddField(panel, "Historical match preview", _historicalLevel, 610);
-        var preview = MakeButton("VIEW MATCH CONDITIONS", 680, 54);
-        preview.Click += (_, _) => ShowHistoricalMatchConditions();
-        panel.Controls.Add(preview);
+        var back = MakeButton("BACK TO LEVELS", 655, 46);
+        back.Click += (_, _) => ShowLevelSelection();
+        panel.Controls.Add(back);
         _content.Controls.Add(panel);
     }
-
     private void ShowHistoricalMatchConditions()
     {
         if (_historicalLevel.SelectedIndex < 0 ||
@@ -330,13 +349,13 @@ public sealed class MainForm : Form
         backToSetup.Click += (_, _) =>
         {
             DialogResult choice = MessageBox.Show(
-                "Leave this match and return to setup? Current match progress will be lost.",
+                "Leave this level? Current match progress will be lost. Return to the level list?",
                 "Return to match setup",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
 
             if (choice == DialogResult.Yes)
-                ShowSetup();
+                ShowLevelSelection();
         };
         panel.Controls.Add(backToSetup);
 
@@ -681,8 +700,8 @@ public sealed class MainForm : Form
         chase.Click += (_, _) => StartSecondInnings();
         panel.Controls.Add(chase);
 
-        var cancel = MakeButton("END MATCH / BACK TO SETUP", 710, 48);
-        cancel.Click += (_, _) => ShowSetup();
+        var cancel = MakeButton("ABANDON LEVEL / BACK TO LEVELS", 710, 48);
+        cancel.Click += (_, _) => ShowLevelSelection();
         panel.Controls.Add(cancel);
 
         _content.Controls.Add(panel);
@@ -713,9 +732,12 @@ public sealed class MainForm : Form
             winnerLine = _firstInningsTeam.Name;
         }
 
+        // Completing both innings marks this campaign level as completed, regardless of result.
+        if (_selectedLevel is not null) LevelProgressStore.MarkCompleted(_selectedLevel.LevelNumber);
+
         _content.Controls.Clear();
         var panel = CreateCard();
-        panel.Controls.Add(Heading("MATCH RESULT", 24, 25));
+        panel.Controls.Add(Heading($"LEVEL {_selectedLevel?.LevelNumber:00} COMPLETE", 24, 25));
         panel.Controls.Add(Heading(result, 105, 22));
         panel.Controls.Add(Heading($"Winner: {winnerLine}", 165, 18));
         panel.Controls.Add(Heading(
@@ -727,8 +749,8 @@ public sealed class MainForm : Form
         string completeScorecards = $"FIRST INNINGS — {_firstInningsTeam.Name}{Environment.NewLine}{_firstInningsScorecardText}{Environment.NewLine}{Environment.NewLine}SECOND INNINGS — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}";
         panel.Controls.Add(MakeScorecardBox(completeScorecards, 325, 760, 280));
 
-        var again = MakeButton("PLAY ANOTHER MATCH", 650, 56);
-        again.Click += (_, _) => ShowSetup();
+        var again = MakeButton("BACK TO LEVELS", 650, 56);
+        again.Click += (_, _) => ShowLevelSelection();
         panel.Controls.Add(again);
         _content.Controls.Add(panel);
     }
