@@ -1,9 +1,13 @@
 namespace MathStrikeCricket.Models;
 
-/// <summary>
-/// A focused chase challenge that starts from a defined score, wicket count and over position.
-/// It represents a match situation, not a complete innings simulation.
-/// </summary>
+/// <summary>Side controlled by the player in a preset match challenge.</summary>
+public enum ChallengePerspective
+{
+    Batting,
+    Bowling
+}
+
+/// <summary>A focused, playable chase or defence situation, not a full innings replay.</summary>
 public sealed class ChallengeSituation
 {
     public int LevelNumber { get; init; }
@@ -15,18 +19,16 @@ public sealed class ChallengeSituation
     public int WicketsLost { get; init; }
     public int BallsBowled { get; init; }
     public int Target { get; init; }
+    public ChallengePerspective Perspective { get; init; }
 
-    // Cricket chase values are derived from the same starting situation.
     public int BallsRemaining => Math.Max(0, InningsOvers * 6 - BallsBowled);
     public int RunsRequired => Math.Max(0, Target - CurrentRuns);
     public int WicketsRemaining => Math.Max(0, 10 - WicketsLost);
     public int CompletedOvers => BallsBowled / 6;
     public int BallsInCurrentOver => BallsBowled % 6;
-    public double RequiredRunRate => BallsRemaining == 0
-        ? 0
-        : RunsRequired * 6.0 / BallsRemaining;
+    public double RequiredRunRate => BallsRemaining == 0 ? 0 : RunsRequired * 6.0 / BallsRemaining;
 
-    /// <summary>Rejects impossible score, wicket or over states before a level is loaded.</summary>
+    /// <summary>Rejects impossible or already-finished starting situations.</summary>
     public void Validate()
     {
         if (LevelNumber < 1 || string.IsNullOrWhiteSpace(Title) ||
@@ -36,8 +38,10 @@ public sealed class ChallengeSituation
             throw new InvalidOperationException("The innings length, target or score is invalid.");
         if (WicketsLost is < 0 or > 9)
             throw new InvalidOperationException("A starting challenge must leave at least one wicket available.");
-        if (BallsBowled < 0 || BallsBowled > InningsOvers * 6)
-            throw new InvalidOperationException("The starting over position is outside the innings.");
+        if (BallsBowled < 0 || BallsBowled >= InningsOvers * 6)
+            throw new InvalidOperationException("A live challenge must start before the innings ends.");
+        if (RunsRequired <= 0)
+            throw new InvalidOperationException("The target must still be achievable.");
         if (BattingTeam.Equals(BowlingTeam, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("Batting and bowling teams must be different.");
     }
