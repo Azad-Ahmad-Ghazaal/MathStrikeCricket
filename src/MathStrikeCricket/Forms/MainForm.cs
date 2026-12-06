@@ -488,15 +488,22 @@ public sealed class MainForm : Form
         bool battingAdvantage = currentOver <= _configuration.BattingPowerplayOvers;
         bool bowlingAdvantage = _configuration.BowlingPowerplayOvers > 0 &&
             currentOver > totalOvers - _configuration.BowlingPowerplayOvers;
-        DifficultyLevel phaseDifficulty = battingAdvantage
-            ? StepDifficulty(_configuration.Difficulty, -1)
-            : bowlingAdvantage
+        DifficultyLevel phaseDifficulty = _isBowlingChallenge
+            ? battingAdvantage
                 ? StepDifficulty(_configuration.Difficulty, 1)
-                : _configuration.Difficulty;
+                : bowlingAdvantage
+                    ? StepDifficulty(_configuration.Difficulty, -1)
+                    : _configuration.Difficulty
+            : battingAdvantage
+                ? StepDifficulty(_configuration.Difficulty, -1)
+                : bowlingAdvantage
+                    ? StepDifficulty(_configuration.Difficulty, 1)
+                    : _configuration.Difficulty;
 
         var generatedQuestion = _questions.Create(phaseDifficulty);
-        string phaseLabel = battingAdvantage ? "BATTING POWERPLAY" :
-            bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
+        string phaseLabel = battingAdvantage
+            ? (_isBowlingChallenge ? "OPPOSITION BATTING POWERPLAY" : "BATTING POWERPLAY")
+            : bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
         // Use the batting side's selected Playing XI, including when Team B is chasing.
         IReadOnlyList<Player> currentBattingOrder = _currentBattingTeam == _configuration.TeamA
             ? _configuration.PlayingXIA
