@@ -31,6 +31,8 @@ public enum QuestionShotType
 public enum MathSubject
 {
     Mixed,
+    Mathematics,
+    Physics,
     Mathematics11,
     Mathematics12,
     Algebra,
