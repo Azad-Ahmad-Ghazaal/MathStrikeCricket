@@ -747,4 +747,44 @@ public sealed class ScoringRulesTests
         Assert.True(scorecard.Matches(match));
     }
 
+
+    [Fact]
+    public void LevelElevenLatePressureCheckpoint_LeavesEighteenBallsAndAtMostTwentyFourRuns()
+    {
+        const int target = 152;
+        var match = new MatchEngine(20, initialRuns: 12, initialWickets: 0, initialLegalBalls: 12)
+        {
+            Target = target
+        };
+
+        int pressureScore = Math.Max(match.Runs, target - 24);
+        match.FastForwardTo(
+            Math.Min(target - 1, pressureScore),
+            Math.Max(match.Wickets, 2),
+            102);
+
+        Assert.Equal(128, match.Runs);
+        Assert.Equal(2, match.Wickets);
+        Assert.Equal(102, match.LegalBalls);
+        Assert.Equal(18, match.BallsRemaining);
+        Assert.Equal(24, match.RunsRequired);
+        Assert.False(match.IsComplete);
+    }
+
+    [Fact]
+    public void LevelElevenFirstInningsCheckpoint_PreservesBetterPlayerPerformance()
+    {
+        var match = new MatchEngine(20, initialRuns: 164, initialWickets: 5, initialLegalBalls: 48);
+
+        match.FastForwardTo(
+            Math.Max(match.Runs, 151),
+            Math.Max(match.Wickets, 7),
+            120);
+
+        Assert.Equal(164, match.Runs);
+        Assert.Equal(7, match.Wickets);
+        Assert.Equal(120, match.LegalBalls);
+        Assert.True(match.IsComplete);
+    }
+
 }
