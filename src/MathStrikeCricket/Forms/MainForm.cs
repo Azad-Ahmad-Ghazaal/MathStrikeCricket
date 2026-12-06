@@ -38,8 +38,6 @@ public sealed class MainForm : Form
     private readonly ComboBox _teamA = new();
     private readonly ComboBox _teamB = new();
     private readonly ComboBox _difficulty = new();
-    private readonly ComboBox _historicalLevel = new();
-    private IReadOnlyList<MatchLevelDefinition> _verifiedHistoricalLevels = [];
     private readonly NumericUpDown _overs = new();
     private readonly NumericUpDown _battingPowerplayOvers = new();
     private readonly NumericUpDown _bowlingPowerplayOvers = new();
@@ -179,26 +177,6 @@ public sealed class MainForm : Form
         panel.Controls.Add(back);
         _content.Controls.Add(panel);
     }
-    private void ShowHistoricalMatchConditions()
-    {
-        if (_historicalLevel.SelectedIndex < 0 ||
-            _historicalLevel.SelectedIndex >= _verifiedHistoricalLevels.Count)
-            return;
-
-        int levelNumber = _verifiedHistoricalLevels[_historicalLevel.SelectedIndex].LevelNumber;
-        try
-        {
-            MatchScenario scenario = HistoricalScenarioFactory.CreateChaseScenario(levelNumber);
-            using var form = new MatchConditionsForm(scenario);
-            form.ShowDialog(this);
-        }
-        catch (Exception exception)
-        {
-            MessageBox.Show(exception.Message, "Historical match preview",
-                MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-    }
-
     private void BeginToss()
     {
         if (_teamA.SelectedItem is not Team first ||
@@ -337,11 +315,11 @@ public sealed class MainForm : Form
             $"{(_isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {batting.Name}",
             12, 19));
 
-        // Let the user leave an active innings and return to match setup at any time.
+        // Let the user abandon the current level and return to the campaign map.
         // Confirm first so an accidental click does not discard the current match.
         var backToSetup = new Button
         {
-            Text = "BACK TO SETUP",
+            Text = "BACK TO LEVELS",
             Bounds = new Rectangle(635, 16, 155, 36),
             Font = new Font("Segoe UI", 9F, FontStyle.Bold)
         };
@@ -350,7 +328,7 @@ public sealed class MainForm : Form
         {
             DialogResult choice = MessageBox.Show(
                 "Leave this level? Current match progress will be lost. Return to the level list?",
-                "Return to match setup",
+                "Return to level selection",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning);
 
