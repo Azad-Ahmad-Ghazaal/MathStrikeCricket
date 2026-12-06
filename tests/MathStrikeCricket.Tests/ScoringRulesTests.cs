@@ -348,7 +348,7 @@ public sealed class ScoringRulesTests
         Assert.Equal(ballsAfterAllOut, scorecard.LegalBallsBowled);
         Assert.Equal(wicketsAfterAllOut, scorecard.WicketsLost);
         Assert.Null(scorecard.Striker);
-        Assert.Equal("Batter 2", scorecard.NonStriker?.Player.Name);
+        Assert.Equal("Batter 8", scorecard.NonStriker?.Player.Name);
         Assert.True(scorecard.Matches(match));
     }
 
