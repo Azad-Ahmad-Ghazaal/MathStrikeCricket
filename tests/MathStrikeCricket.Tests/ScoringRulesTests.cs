@@ -323,7 +323,7 @@ public sealed class ScoringRulesTests
         var match = new MatchEngine(20);
         var scorecard = new InningsScorecard(
             CreateBattingOrder(),
-            Enumerable.Range(1, 4).Select(index => NewPlayer($"Bowler {index}")).ToArray(),
+            Enumerable.Range(1, 5).Select(index => NewPlayer($"Bowler {index}")).ToArray(),
             20);
 
         for (int wicket = 0; wicket < 10; wicket++)
