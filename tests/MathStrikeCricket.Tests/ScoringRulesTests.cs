@@ -514,4 +514,57 @@ public sealed class ScoringRulesTests
         Assert.Contains("Bowler 1", summary);
     }
 
+
+    [Fact]
+    public void Chase_ReachingTargetOnLastAvailableBall_CompletesImmediately()
+    {
+        var match = new MatchEngine(1) { Target = 2 };
+
+        for (int ball = 0; ball < 5; ball++)
+            match.AddDotBall();
+
+        match.AddRuns(2);
+
+        Assert.True(match.IsComplete);
+        Assert.Equal(2, match.Runs);
+        Assert.Equal(6, match.LegalBalls);
+        Assert.Equal(0, match.RunsRequired);
+        Assert.Equal(0, match.BallsRemaining);
+    }
+
+    [Fact]
+    public void Chase_AllOutBeforeTarget_CompletesWithRunsStillRequired()
+    {
+        var match = new MatchEngine(20) { Target = 150 };
+
+        for (int wicket = 0; wicket < 10; wicket++)
+            match.AddWicket();
+
+        Assert.True(match.IsComplete);
+        Assert.Equal(10, match.Wickets);
+        Assert.Equal(10, match.LegalBalls);
+        Assert.Equal(150, match.RunsRequired);
+        Assert.Equal(110, match.BallsRemaining);
+    }
+
+    [Fact]
+    public void Chase_EqualToFirstInningsTotalIsNotAWin()
+    {
+        const int firstInningsRuns = 125;
+        var match = new MatchEngine(20) { Target = firstInningsRuns + 1 };
+
+        match.AddRuns(firstInningsRuns);
+
+        Assert.False(match.IsComplete);
+        Assert.Equal(firstInningsRuns, match.Runs);
+        Assert.Equal(1, match.RunsRequired);
+    }
+
+    [Fact]
+    public void InningsLength_IsClampedToSupportedRange()
+    {
+        Assert.Equal(1, new MatchEngine(0).OversLimit);
+        Assert.Equal(90, new MatchEngine(120).OversLimit);
+    }
+
 }
