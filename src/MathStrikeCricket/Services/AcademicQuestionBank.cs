@@ -27,15 +27,18 @@ public sealed class AcademicQuestionBank
         Shuffle(_questions);
     }
 
-    public MathQuestion? GetNextQuestion(DifficultyLevel gameDifficulty)
+    public MathQuestion? GetNextQuestion(DifficultyLevel gameDifficulty, bool bowlingChallenge = false, bool latePressure = false)
     {
-        // Easy uses foundational questions, Expert uses advanced questions, and Hard mixes both.
-        bool IsAllowed(MathQuestion question) => gameDifficulty switch
-        {
-            DifficultyLevel.Easy => question.Difficulty == QuestionDifficulty.Basic,
-            DifficultyLevel.Expert => question.Difficulty == QuestionDifficulty.Advanced,
-            _ => true
-        };
+        // Bowling and late-pressure phases use fewer, harder questions.
+        // Batting follows the selected match difficulty and keeps a broader mix.
+        bool IsAllowed(MathQuestion question) => bowlingChallenge || latePressure
+            ? question.Difficulty == QuestionDifficulty.Advanced
+            : gameDifficulty switch
+            {
+                DifficultyLevel.Easy => question.Difficulty == QuestionDifficulty.Basic,
+                DifficultyLevel.Expert => question.Difficulty == QuestionDifficulty.Advanced,
+                _ => true
+            };
 
         List<MathQuestion> eligible = _questions.Where(IsAllowed).ToList();
         if (eligible.All(q => _used.Contains(q.Id)))
