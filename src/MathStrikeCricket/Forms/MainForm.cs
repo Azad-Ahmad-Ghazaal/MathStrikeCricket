@@ -13,16 +13,12 @@ public sealed class MainForm : Form
     private readonly QuestionGenerator _questions = new();
     private MatchEngine? _match;
     private InningsScorecard? _scorecard;
-    // DeliveryRules owns limited no-ball chances and the free-hit state for each innings.
-    private DeliveryRules _deliveryRules = new(2);
     private string _firstInningsScorecardText = string.Empty;
     private MatchConfiguration _configuration = new();
 
     // Match-level state is retained between the first and second innings.
     private Team? _firstInningsTeam;
     private Team? _chasingTeam;
-    private Team? _currentBattingTeam;
-    private Team? _currentBowlingTeam;
     private int _firstInningsRuns;
     private int _firstInningsWickets;
     private string _firstInningsOvers = "0.0";
@@ -34,28 +30,19 @@ public sealed class MainForm : Form
     private int _correctAnswer;
     private int _secondsLeft;
     private bool _inningsFinished;
-    private string _currentPhaseDescription = "STANDARD OVERS";
     private readonly System.Windows.Forms.Timer _timer = new();
 
     private readonly ComboBox _teamA = new();
     private readonly ComboBox _teamB = new();
     private readonly ComboBox _difficulty = new();
     private readonly NumericUpDown _overs = new();
-    private readonly NumericUpDown _battingPowerplayOvers = new();
-    private readonly NumericUpDown _bowlingPowerplayOvers = new();
     private readonly Label _status = new();
     private readonly Label _question = new();
     private readonly Label _timerLabel = new();
     private readonly Label _score = new();
-    private readonly Label _teamRoles = new();
-    private readonly Label _battersAtCrease = new();
     private readonly Label _targetInfo = new();
     private readonly TextBox _answer = new();
     private readonly Button _submit = new();
-    private readonly ComboBox _shot = new();
-    private readonly Button _playShot = new();
-    private readonly Button _noBall = new();
-    private readonly Button _wide = new();
     private readonly Panel _content = new();
 
     public MainForm()
@@ -203,8 +190,6 @@ public sealed class MainForm : Form
         _overs.Minimum = 1; _overs.Maximum = 90;
         _overs.Value = _challengeSituation.InningsOvers;
         _overs.Enabled = false;
-        _battingPowerplayOvers.Minimum = 0; _battingPowerplayOvers.Maximum = 6; _battingPowerplayOvers.Value = 6;
-        _bowlingPowerplayOvers.Minimum = 0; _bowlingPowerplayOvers.Maximum = 6; _bowlingPowerplayOvers.Value = 4;
         var start = MakeButton("START CHALLENGE", 490, 54);
         start.Click += (_, _) => BeginToss();
         panel.Controls.Add(start);
@@ -238,13 +223,6 @@ public sealed class MainForm : Form
 
         // Player selection is intentionally removed: this is a question-first game.
         // The existing scoring model receives a hidden default XI only for compatibility.
-        _configuration.PlayingXIA = first.Squad.Take(11).ToList();
-        _configuration.PlayingXIB = second.Squad.Take(11).ToList();
-        _configuration.CaptainA = null;
-        _configuration.WicketkeeperA = null;
-        _configuration.CaptainB = null;
-        _configuration.WicketkeeperB = null;
-
         // The selected level already defines the batting side and the exact match situation.
         StartChallenge(first, second);
     }
@@ -294,8 +272,6 @@ public sealed class MainForm : Form
     {
         _timer.Stop();
         _inningsFinished = false;
-        _currentBattingTeam = batting;
-        _currentBowlingTeam = bowling;
         int startingRuns = _isChallengeMode && _challengeSituation is not null
             ? _challengeSituation.CurrentRuns : 0;
         int startingWickets = _isChallengeMode && _challengeSituation is not null
@@ -303,34 +279,8 @@ public sealed class MainForm : Form
         int startingBalls = _isChallengeMode && _challengeSituation is not null
             ? _challengeSituation.BallsBowled : 0;
         _match = new MatchEngine(_configuration.OversPerInnings, startingRuns, startingWickets, startingBalls);
-        IReadOnlyList<Player> battingOrder = batting == _configuration.TeamA
-            ? _configuration.PlayingXIA : _configuration.PlayingXIB;
-        IReadOnlyList<Player> bowlingOrder = bowling == _configuration.TeamA
-            ? _configuration.PlayingXIA : _configuration.PlayingXIB;
-        // Prefer specialist bowlers, but include other XI members if needed to respect the
-        // maximum overs per bowler (one fifth of the innings, rounded up).
-        List<Player> bowlingOptions = bowlingOrder
-            .Where(player => player.Role.Contains("Bowler", StringComparison.OrdinalIgnoreCase) ||
-                             player.Role.Contains("All-rounder", StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        int maxOversPerBowler = Math.Max(1, (_configuration.OversPerInnings + 4) / 5);
-        int minimumBowlersRequired =
-            (_configuration.OversPerInnings + maxOversPerBowler - 1) / maxOversPerBowler;
-
-        foreach (Player player in bowlingOrder)
-        {
-            if (bowlingOptions.Count >= minimumBowlersRequired)
-                break;
-
-            if (!bowlingOptions.Contains(player))
-                bowlingOptions.Add(player);
-        }
-
-        _scorecard = new InningsScorecard(
-            battingOrder, bowlingOptions, _configuration.OversPerInnings,
-            startingRuns, startingWickets, startingBalls);
-        _deliveryRules = new DeliveryRules(2); // Each innings starts with two available no-ball events.
+        // The question-only game tracks match totals; player-by-player scorecards are not used.
+        _scorecard = null;
 
         // A positive target activates early completion when the chase is successful.
         if (_isSecondInnings)
@@ -459,13 +409,13 @@ public sealed class MainForm : Form
             if (entered == _correctAnswer)
             {
                 _match.AddWicket();
-                _scorecard?.RecordWicket("correct maths answer");
+                
                 _status.Text = "Correct answer! WICKET!";
             }
             else
             {
                 _match.AddRuns(2);
-                _scorecard?.RecordRuns(2);
+                
                 _status.Text = $"Not quite. Correct answer: {_correctAnswer}. +2 runs to batting side.";
             }
         }
@@ -473,13 +423,13 @@ public sealed class MainForm : Form
         {
             // A correct batting answer directly earns two runs; no shot selection is required.
             _match.AddRuns(2);
-            _scorecard?.RecordRuns(2);
+            
             _status.Text = "Correct answer! +2 runs.";
         }
         else
         {
             _match.AddWicket();
-            _scorecard?.RecordWicket("incorrect maths answer");
+            
             _status.Text = $"Incorrect. Correct answer: {_correctAnswer}. WICKET!";
         }
 
@@ -499,13 +449,13 @@ public sealed class MainForm : Form
         if (_isBowlingChallenge)
         {
             _match.AddRuns(1);
-            _scorecard?.RecordRuns(1);
+            
             _status.Text = $"Time is up. Correct answer: {_correctAnswer}. +1 run.";
         }
         else
         {
             _match.AddDotBall();
-            _scorecard?.RecordDotBall();
+            
             _status.Text = $"Time is up. Correct answer: {_correctAnswer}. No runs.";
         }
         UpdateScore();
