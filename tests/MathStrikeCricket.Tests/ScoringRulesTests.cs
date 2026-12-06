@@ -348,7 +348,7 @@ public sealed class ScoringRulesTests
         Assert.Equal(ballsAfterAllOut, scorecard.LegalBallsBowled);
         Assert.Equal(wicketsAfterAllOut, scorecard.WicketsLost);
         Assert.Null(scorecard.Striker);
-        Assert.Equal("Batter 8", scorecard.NonStriker?.Player.Name);
+        Assert.Null(scorecard.NonStriker);
         Assert.True(scorecard.Matches(match));
     }
 
@@ -607,4 +607,36 @@ public sealed class ScoringRulesTests
         Assert.Equal("Team B won by 0 wicket(s)!", result.Summary);
         Assert.Equal("Team B", result.WinnerLine);
     }
+    [Fact]
+    public void AllOut_ClearsBothCreaseSlots_AndIgnoresLateExtras()
+    {
+        var match = new MatchEngine(20);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            Enumerable.Range(1, 5).Select(index => NewPlayer($"Bowler {index}")).ToArray(),
+            20);
+
+        for (int wicket = 0; wicket < 10; wicket++)
+        {
+            match.AddWicket();
+            scorecard.RecordWicket();
+        }
+
+        int runsAfterAllOut = scorecard.TotalRuns;
+        int extrasAfterAllOut = scorecard.TotalExtras;
+        int ballsAfterAllOut = scorecard.LegalBallsBowled;
+
+        match.AddWide();
+        match.AddNoBall();
+        scorecard.RecordWide();
+        scorecard.RecordNoBall();
+
+        Assert.Null(scorecard.Striker);
+        Assert.Null(scorecard.NonStriker);
+        Assert.Equal(runsAfterAllOut, scorecard.TotalRuns);
+        Assert.Equal(extrasAfterAllOut, scorecard.TotalExtras);
+        Assert.Equal(ballsAfterAllOut, scorecard.LegalBallsBowled);
+        Assert.True(scorecard.Matches(match));
+    }
+
 }
