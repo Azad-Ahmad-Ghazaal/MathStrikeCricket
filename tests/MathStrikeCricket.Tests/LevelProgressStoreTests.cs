@@ -40,4 +40,18 @@ public sealed class LevelProgressStoreTests
     {
         Assert.Equal(0, LevelProgressStore.GetUnlockedCount(Array.Empty<int>(), new HashSet<int>()));
     }
+    [Fact]
+    public void EveryCampaignFixture_HasBothTeamsInTheLocalTeamCatalogue()
+    {
+        var availableTeams = TeamCatalog.GetTeams()
+            .Select(team => team.Name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        Assert.All(MatchLevelCatalog.GetLevels(), level =>
+        {
+            Assert.Contains(level.TeamA, availableTeams);
+            Assert.Contains(level.TeamB, availableTeams);
+        });
+    }
+
 }
