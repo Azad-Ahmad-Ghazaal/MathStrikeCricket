@@ -221,8 +221,18 @@ public sealed class MainForm : Form
             BowlingPowerplayOvers = 0
         };
 
+        // Level 11 uses its complete five-phase match plan; other levels keep their preset challenge.
+        if (_selectedLevel.LevelNumber == 11)
+        {
+            _isBowlingChallenge = true;
+            _isSecondInnings = false;
+            _isChallengeMode = true;
+            _timeBankSeconds = 0;
+            StartFirstInnings(first, second);
+            return;
+        }
+
         // Player selection is intentionally removed: this is a question-first game.
-        // The existing scoring model receives a hidden default XI only for compatibility.
         // The selected level already defines the batting side and the exact match situation.
         StartChallenge(first, second);
     }
@@ -268,12 +278,16 @@ public sealed class MainForm : Form
     {
         _timer.Stop();
         _inningsFinished = false;
-        int startingRuns = _isChallengeMode && _challengeSituation is not null
+        bool isMultiPhaseLevel = _selectedLevel?.LevelNumber == 11;
+        int startingRuns = _isChallengeMode && !isMultiPhaseLevel && _challengeSituation is not null
             ? _challengeSituation.CurrentRuns : 0;
-        int startingWickets = _isChallengeMode && _challengeSituation is not null
+        int startingWickets = _isChallengeMode && !isMultiPhaseLevel && _challengeSituation is not null
             ? _challengeSituation.WicketsLost : 0;
-        int startingBalls = _isChallengeMode && _challengeSituation is not null
+        int startingBalls = _isChallengeMode && !isMultiPhaseLevel && _challengeSituation is not null
             ? _challengeSituation.BallsBowled : 0;
+
+        if (isMultiPhaseLevel)
+            _isBowlingChallenge = !_isSecondInnings;
         _match = new MatchEngine(_configuration.OversPerInnings, startingRuns, startingWickets, startingBalls);
         // A positive target activates early completion when the chase is successful.
         if (_isSecondInnings)
@@ -375,7 +389,9 @@ public sealed class MainForm : Form
         _secondsLeft = _configuration.QuestionTimeSeconds;
         UpdateTimerLabel();
         _timer.Start();
-        _status.Text = $"Difficulty: {difficulty} • Take your time and solve the question.";
+        _status.Text = _selectedLevel?.LevelNumber == 11
+            ? GetLevelElevenStageDescription()
+            : $"Difficulty: {difficulty} • Take your time and solve the question.";
         _answer.Focus();
     }
 
@@ -428,6 +444,9 @@ public sealed class MainForm : Form
             _status.Text = $"Incorrect. Correct answer: {_correctAnswer}. WICKET!";
         }
 
+        if (AdvanceLevelElevenPhaseIfNeeded())
+            return;
+
         UpdateScore();
         NextQuestion();
     }
@@ -471,8 +490,66 @@ public sealed class MainForm : Form
             
             _status.Text = $"Time is up. Correct answer: {_correctAnswer}. No runs.";
         }
+        if (AdvanceLevelElevenPhaseIfNeeded())
+            return;
+
         UpdateScore();
         NextQuestion();
+    }
+
+    /// <summary>
+    /// Runs the two planned fast-forward sections in Level 11 while preserving
+    /// every run and wicket earned by the player's answers.
+    /// </summary>
+    private bool AdvanceLevelElevenPhaseIfNeeded()
+    {
+        if (_selectedLevel?.LevelNumber != 11 || _match is null || _match.IsComplete)
+            return false;
+
+        if (!_isSecondInnings && _match.Wickets >= 4)
+        {
+            // India reached the fourth wicket: simulate the remainder of its 20-over innings.
+            _match.FastForwardTo(
+                Math.Max(_match.Runs, 151),
+                Math.Max(_match.Wickets, 7),
+                120);
+            UpdateScore();
+            FinishInnings();
+            return true;
+        }
+
+        if (_isSecondInnings && _match.LegalBalls >= 12 && _match.LegalBalls < 102)
+        {
+            // Skip the middle overs, but leave a live 18-ball chase within 24 runs of the target.
+            int pressureScore = Math.Max(_match.Runs, _match.Target - 24);
+            _match.FastForwardTo(
+                Math.Min(_match.Target - 1, pressureScore),
+                Math.Max(_match.Wickets, 2),
+                102);
+            UpdateScore();
+            NextQuestion();
+            return true;
+        }
+
+        return false;
+    }
+
+    /// <summary>Describes the currently active Level 11 phase to the player.</summary>
+    private string GetLevelElevenStageDescription()
+    {
+        if (_match is null) return string.Empty;
+
+        MatchChallengePlan plan = MatchChallengePlanCatalog.GetForLevel(11);
+        int inningsNumber = _isSecondInnings ? 2 : 1;
+        ChallengeStageDecision decision = MatchChallengePlanCatalog.Resolve(
+            plan,
+            inningsNumber,
+            _match.LegalBalls,
+            _match.Wickets,
+            _isSecondInnings ? _match.RunsRequired : 0,
+            _match.IsComplete);
+
+        return decision.Stage?.Description ?? "Match simulation";
     }
 
     private void UpdateTimerLabel()
