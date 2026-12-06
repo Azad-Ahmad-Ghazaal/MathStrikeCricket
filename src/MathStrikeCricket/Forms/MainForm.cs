@@ -1,4 +1,3 @@
-using MathStrikeCricket.Controls;
 using MathStrikeCricket.Models;
 using MathStrikeCricket.Services;
 
@@ -193,8 +192,6 @@ public sealed class MainForm : Form
         AddField(panel, "Bowling team", _teamB, 245);
         AddField(panel, "Difficulty", _difficulty, 315);
         AddField(panel, "Innings overs", _overs, 385);
-        AddField(panel, "Batting advantage overs", _battingPowerplayOvers, 455);
-        AddField(panel, "Bowling advantage overs", _bowlingPowerplayOvers, 525);
         _teamA.Items.Clear(); _teamB.Items.Clear();
         _teamA.Items.Add(first); _teamB.Items.Add(second);
         _teamA.SelectedIndex = 0; _teamB.SelectedIndex = 0;
@@ -208,10 +205,10 @@ public sealed class MainForm : Form
         _overs.Enabled = false;
         _battingPowerplayOvers.Minimum = 0; _battingPowerplayOvers.Maximum = 6; _battingPowerplayOvers.Value = 6;
         _bowlingPowerplayOvers.Minimum = 0; _bowlingPowerplayOvers.Maximum = 6; _bowlingPowerplayOvers.Value = 4;
-        var start = MakeButton("START THIS CHALLENGE • SELECT PLAYING XI", 605, 54);
+        var start = MakeButton("START CHALLENGE", 490, 54);
         start.Click += (_, _) => BeginToss();
         panel.Controls.Add(start);
-        var back = MakeButton("BACK TO LEVELS", 675, 46);
+        var back = MakeButton("BACK TO LEVELS", 560, 46);
         back.Click += (_, _) => ShowLevelSelection();
         panel.Controls.Add(back);
         _content.Controls.Add(panel);
@@ -227,13 +224,6 @@ public sealed class MainForm : Form
             return;
         }
 
-        if ((int)_battingPowerplayOvers.Value + (int)_bowlingPowerplayOvers.Value > (int)_overs.Value)
-        {
-            MessageBox.Show("Batting and bowling powerplay overs together cannot exceed the innings length.",
-                "Powerplay settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            return;
-        }
-
         _configuration = new MatchConfiguration
         {
             TeamA = first,
@@ -241,24 +231,19 @@ public sealed class MainForm : Form
             Difficulty = Enum.Parse<DifficultyLevel>(
                 _difficulty.SelectedItem?.ToString() ?? nameof(DifficultyLevel.Hard)),
             OversPerInnings = (int)_overs.Value,
-            QuestionTimeSeconds = 30,
-            BattingPowerplayOvers = (int)_battingPowerplayOvers.Value,
-            BowlingPowerplayOvers = (int)_bowlingPowerplayOvers.Value
+            QuestionTimeSeconds = 60,
+            BattingPowerplayOvers = 0,
+            BowlingPowerplayOvers = 0
         };
 
-        // Each team confirms its own Playing XI before the toss.
-        using var teamASelection = new PlayerSelectionForm(first);
-        if (teamASelection.ShowDialog(this) != DialogResult.OK) return;
-
-        using var teamBSelection = new PlayerSelectionForm(second);
-        if (teamBSelection.ShowDialog(this) != DialogResult.OK) return;
-
-        _configuration.PlayingXIA = teamASelection.SelectedPlayers.ToList();
-        _configuration.PlayingXIB = teamBSelection.SelectedPlayers.ToList();
-        _configuration.CaptainA = teamASelection.Captain;
-        _configuration.WicketkeeperA = teamASelection.Wicketkeeper;
-        _configuration.CaptainB = teamBSelection.Captain;
-        _configuration.WicketkeeperB = teamBSelection.Wicketkeeper;
+        // Player selection is intentionally removed: this is a question-first game.
+        // The existing scoring model receives a hidden default XI only for compatibility.
+        _configuration.PlayingXIA = first.Squad.Take(11).ToList();
+        _configuration.PlayingXIB = second.Squad.Take(11).ToList();
+        _configuration.CaptainA = null;
+        _configuration.WicketkeeperA = null;
+        _configuration.CaptainB = null;
+        _configuration.WicketkeeperB = null;
 
         // The selected level already defines the batting side and the exact match situation.
         StartChallenge(first, second);
@@ -379,98 +364,53 @@ public sealed class MainForm : Form
         };
         panel.Controls.Add(backToSetup);
 
-        Player? captain = batting == _configuration.TeamA ? _configuration.CaptainA : _configuration.CaptainB;
-        Player? wicketkeeper = batting == _configuration.TeamA ? _configuration.WicketkeeperA : _configuration.WicketkeeperB;
-        _teamRoles.SetBounds(30, 60, 760, 24);
-        _teamRoles.TextAlign = ContentAlignment.MiddleCenter;
-        _teamRoles.ForeColor = Color.FromArgb(75, 91, 108);
-        _teamRoles.Text = $"Captain: {captain?.Name ?? "—"}  |  Wicketkeeper: {wicketkeeper?.Name ?? "—"}";
-        panel.Controls.Add(_teamRoles);
-
-        _score.Text = "0/0  |  Overs 0.0  |  RR 0.00";
-        _score.SetBounds(30, 86, 760, 42);
-        _score.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+        _score.Text = "0/0";
+        _score.SetBounds(30, 95, 760, 48);
+        _score.Font = new Font("Segoe UI", 21F, FontStyle.Bold);
         _score.ForeColor = Color.FromArgb(30, 116, 165);
+        _score.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_score);
 
-        _targetInfo.SetBounds(30, 130, 760, 30);
+        _targetInfo.SetBounds(30, 150, 760, 34);
         _targetInfo.TextAlign = ContentAlignment.MiddleCenter;
         _targetInfo.ForeColor = Color.FromArgb(35, 112, 145);
-        _targetInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+        _targetInfo.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
         _targetInfo.Text = _isSecondInnings
-            ? $"TARGET: {_match.Target}  |  NEED: {_match.RunsRequired} FROM {_match.BallsRemaining} BALLS"
-            : $"First innings • {_configuration.OversPerInnings} overs";
+            ? $"TARGET: {_match.Target}  |  NEED: {_match.RunsRequired} RUNS"
+            : $"{_configuration.OversPerInnings}-OVER MATCH";
         panel.Controls.Add(_targetInfo);
 
-        _battersAtCrease.SetBounds(30, 238, 760, 28);
-        _battersAtCrease.TextAlign = ContentAlignment.MiddleCenter;
-        _battersAtCrease.ForeColor = Color.FromArgb(45, 132, 112);
-        _battersAtCrease.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-        panel.Controls.Add(_battersAtCrease);
-
-        // Equipment-only pitch illustration; no player characters are rendered.
-        var pitchVisual = new CricketPitchPanel();
-        pitchVisual.SetBounds(30, 270, 760, 78);
-        panel.Controls.Add(pitchVisual);
-
-        _question.SetBounds(30, 355, 760, 52);
-        _question.Font = new Font("Segoe UI", 25F, FontStyle.Bold);
+        _question.SetBounds(50, 245, 720, 90);
+        _question.Font = new Font("Segoe UI", 28F, FontStyle.Bold);
         _question.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_question);
 
-        _timerLabel.SetBounds(30, 410, 760, 28);
+        _timerLabel.SetBounds(50, 350, 720, 38);
+        _timerLabel.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
         _timerLabel.TextAlign = ContentAlignment.MiddleCenter;
         panel.Controls.Add(_timerLabel);
 
-        _answer.SetBounds(180, 447, 430, 42);
-        _answer.Font = new Font("Segoe UI", 16F);
-        _answer.PlaceholderText = "Type your answer";
+        _answer.SetBounds(180, 420, 460, 54);
+        _answer.Font = new Font("Segoe UI", 19F);
+        _answer.PlaceholderText = "Type your answer here";
         panel.Controls.Add(_answer);
 
-        _submit.SetBounds(300, 499, 190, 46);
+        _submit.SetBounds(300, 500, 220, 54);
         _submit.Text = "SUBMIT ANSWER";
         StyleButton(_submit);
-        // Detach before attaching so a second innings never submits twice.
         _submit.Click -= SubmitButtonClick;
         _submit.Click += SubmitButtonClick;
         panel.Controls.Add(_submit);
 
-        _shot.SetBounds(180, 565, 250, 40);
-        _shot.DropDownStyle = ComboBoxStyle.DropDownList;
-        _shot.Items.Clear();
-        _shot.Items.AddRange(Enum.GetNames<ShotType>());
-        _shot.SelectedIndex = 1;
-        panel.Controls.Add(_shot);
-
-        _playShot.SetBounds(450, 565, 160, 40);
-        _playShot.Text = "PLAY SHOT";
-        StyleButton(_playShot);
-        _playShot.Enabled = false;
-        _playShot.Click -= PlayShotButtonClick;
-        _playShot.Click += PlayShotButtonClick;
-        panel.Controls.Add(_playShot);
-
-        _status.SetBounds(30, 615, 760, 28);
+        _status.SetBounds(50, 585, 720, 48);
+        _status.Font = new Font("Segoe UI", 12F);
         _status.TextAlign = ContentAlignment.MiddleCenter;
         _status.ForeColor = Color.FromArgb(35, 112, 145);
         panel.Controls.Add(_status);
 
-        // These controls let the bowling side trigger extras; they never use a legal ball.
-        _noBall.SetBounds(180, 660, 210, 42);
-        _noBall.Text = "BOWLER NO-BALL";
-        StyleButton(_noBall);
-        _noBall.Click -= NoBallButtonClick;
-        _noBall.Click += NoBallButtonClick;
-        panel.Controls.Add(_noBall);
-
-        _wide.SetBounds(410, 660, 200, 42);
-        _wide.Text = "BOWLER WIDE";
-        StyleButton(_wide);
-        _wide.Click -= WideButtonClick;
-        _wide.Click += WideButtonClick;
-        panel.Controls.Add(_wide);
-
         _content.Controls.Add(panel);
+        UpdateScore();
+        NextQuestion();        _content.Controls.Add(panel);
         UpdateScore();
         NextQuestion();
     }
@@ -483,52 +423,110 @@ public sealed class MainForm : Form
             return;
         }
 
-        int currentOver = _match.LegalBalls / 6 + 1;
-        int totalOvers = _configuration.OversPerInnings;
-        bool battingAdvantage = currentOver <= _configuration.BattingPowerplayOvers;
-        bool bowlingAdvantage = _configuration.BowlingPowerplayOvers > 0 &&
-            currentOver > totalOvers - _configuration.BowlingPowerplayOvers;
-        DifficultyLevel phaseDifficulty = _isBowlingChallenge
-            ? battingAdvantage
-                ? StepDifficulty(_configuration.Difficulty, 1)
-                : bowlingAdvantage
-                    ? StepDifficulty(_configuration.Difficulty, -1)
-                    : _configuration.Difficulty
-            : battingAdvantage
-                ? StepDifficulty(_configuration.Difficulty, -1)
-                : bowlingAdvantage
-                    ? StepDifficulty(_configuration.Difficulty, 1)
-                    : _configuration.Difficulty;
-
-        var generatedQuestion = _questions.Create(phaseDifficulty);
-        string phaseLabel = battingAdvantage
-            ? (_isBowlingChallenge ? "OPPOSITION BATTING POWERPLAY" : "BATTING POWERPLAY")
-            : bowlingAdvantage ? "BOWLING POWERPLAY" : "STANDARD OVERS";
-        // Use the batting side's selected Playing XI, including when Team B is chasing.
-        IReadOnlyList<Player> currentBattingOrder = _currentBattingTeam == _configuration.TeamA
-            ? _configuration.PlayingXIA
-            : _configuration.PlayingXIB;
-        int nextBatterIndex = Math.Min(_match.Wickets + 2, currentBattingOrder.Count - 1);
-        string nextBatter = currentBattingOrder.Count == 11
-            ? currentBattingOrder[nextBatterIndex].Name
-            : "Not selected";
-        _currentPhaseDescription = $"{phaseLabel} • {phaseDifficulty} questions • Next in: {nextBatter}";
+        // Questions are presented without pitch, player, shot or delivery controls.
+        DifficultyLevel difficulty = _configuration.Difficulty;
+        var generatedQuestion = _questions.Create(difficulty);
         _correctAnswer = generatedQuestion.Answer;
         _question.Text = generatedQuestion.Text;
         _answer.Clear();
         _answer.Enabled = true;
         _submit.Enabled = true;
-        _playShot.Enabled = false;
-        _shot.Enabled = false;
         _secondsLeft = _configuration.QuestionTimeSeconds;
         UpdateTimerLabel();
         _timer.Start();
-        _status.Text = $"{_currentPhaseDescription} • Solve before the timer ends.";
-        _shot.Visible = !_isBowlingChallenge;
-        _playShot.Visible = !_isBowlingChallenge;
-        _noBall.Enabled = _deliveryRules.NoBallsRemaining > 0;
-        _wide.Enabled = true;
+        _status.Text = $"Difficulty: {difficulty} • Take your time and solve the question.";
         _answer.Focus();
+    }
+
+    private void SubmitButtonClick(object? sender, EventArgs e) => CheckAnswer();
+
+    private void CheckAnswer()
+    {
+        if (_match is null || _inningsFinished) return;
+
+        if (!int.TryParse(_answer.Text.Trim(), out int entered))
+        {
+            _status.Text = "Enter a valid whole number.";
+            return;
+        }
+
+        _timer.Stop();
+        _answer.Enabled = false;
+        _submit.Enabled = false;
+
+        if (_isBowlingChallenge)
+        {
+            if (entered == _correctAnswer)
+            {
+                _match.AddWicket();
+                _scorecard?.RecordWicket("correct maths answer");
+                _status.Text = "Correct answer! WICKET!";
+            }
+            else
+            {
+                _match.AddRuns(2);
+                _scorecard?.RecordRuns(2);
+                _status.Text = $"Not quite. Correct answer: {_correctAnswer}. +2 runs to batting side.";
+            }
+        }
+        else if (entered == _correctAnswer)
+        {
+            // A correct batting answer directly earns two runs; no shot selection is required.
+            _match.AddRuns(2);
+            _scorecard?.RecordRuns(2);
+            _status.Text = "Correct answer! +2 runs.";
+        }
+        else
+        {
+            _match.AddWicket();
+            _scorecard?.RecordWicket("incorrect maths answer");
+            _status.Text = $"Incorrect. Correct answer: {_correctAnswer}. WICKET!";
+        }
+
+        UpdateScore();
+        NextQuestion();
+    }
+
+    private void TimerTick(object? sender, EventArgs e)
+    {
+        if (_match is null || _inningsFinished) return;
+
+        _secondsLeft--;
+        UpdateTimerLabel();
+        if (_secondsLeft > 0) return;
+
+        _timer.Stop();
+        if (_isBowlingChallenge)
+        {
+            _match.AddRuns(1);
+            _scorecard?.RecordRuns(1);
+            _status.Text = $"Time is up. Correct answer: {_correctAnswer}. +1 run.";
+        }
+        else
+        {
+            _match.AddDotBall();
+            _scorecard?.RecordDotBall();
+            _status.Text = $"Time is up. Correct answer: {_correctAnswer}. No runs.";
+        }
+        UpdateScore();
+        NextQuestion();
+    }
+
+    private void UpdateTimerLabel() =>
+        _timerLabel.Text = $"TIME TO SOLVE: {_secondsLeft} SECONDS";
+
+    private void UpdateScore()
+    {
+        if (_match is null) return;
+
+        _score.Text =
+            $"{_match.Runs}/{_match.Wickets}  •  OVER {_match.OversText}";
+
+        if (_isSecondInnings)
+        {
+            _targetInfo.Text =
+                $"TARGET: {_match.Target}  |  NEED: {_match.RunsRequired} RUNS  |  BALLS LEFT: {_match.BallsRemaining}";
+        }
     }
 
     private static DifficultyLevel StepDifficulty(DifficultyLevel difficulty, int step)
@@ -738,7 +736,7 @@ public sealed class MainForm : Form
             _firstInningsRuns = _match.Runs;
             _firstInningsWickets = _match.Wickets;
             _firstInningsOvers = _match.OversText;
-            _firstInningsScorecardText = _scorecard?.BuildSummary() ?? string.Empty;
+            _firstInningsScorecardText = string.Empty;
             ShowInningsBreak();
             return;
         }
@@ -758,14 +756,11 @@ public sealed class MainForm : Form
         panel.Controls.Add(Heading($"Overs: {_firstInningsOvers}", 165, 16));
         panel.Controls.Add(Heading($"{_chasingTeam.Name} need {target} runs to win", 225, 20));
         panel.Controls.Add(Heading($"Target: {target}  •  Overs: {_configuration.OversPerInnings}", 275, 16));
-        var scorecard = MakeScorecardBox(_firstInningsScorecardText, 325, 760, 280);
-        panel.Controls.Add(scorecard);
-
-        var chase = MakeButton("START SECOND INNINGS", 640, 56);
+        var chase = MakeButton("START SECOND INNINGS", 370, 56);
         chase.Click += (_, _) => StartSecondInnings();
         panel.Controls.Add(chase);
 
-        var cancel = MakeButton("ABANDON LEVEL / BACK TO LEVELS", 710, 48);
+        var cancel = MakeButton("BACK TO LEVELS", 445, 48);
         cancel.Click += (_, _) => ShowLevelSelection();
         panel.Controls.Add(cancel);
 
@@ -824,12 +819,7 @@ public sealed class MainForm : Form
                 275, 15));
         }
         panel.Controls.Add(Heading(campaignMessage, 305, 13));
-        string completeScorecards = _isChallengeMode
-            ? $"CHALLENGE SITUATION — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}"
-            : $"FIRST INNINGS — {_firstInningsTeam.Name}{Environment.NewLine}{_firstInningsScorecardText}{Environment.NewLine}{Environment.NewLine}SECOND INNINGS — {_chasingTeam.Name}{Environment.NewLine}{_scorecard?.BuildSummary()}";
-        panel.Controls.Add(MakeScorecardBox(completeScorecards, 340, 760, 265));
-
-        var again = MakeButton("BACK TO LEVELS", 650, 56);
+        var again = MakeButton("BACK TO LEVELS", 390, 56);
         again.Click += (_, _) => ShowLevelSelection();
         panel.Controls.Add(again);
         _content.Controls.Add(panel);
