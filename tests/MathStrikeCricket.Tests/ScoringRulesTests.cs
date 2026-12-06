@@ -639,4 +639,85 @@ public sealed class ScoringRulesTests
         Assert.True(scorecard.Matches(match));
     }
 
+
+    [Fact]
+    public void ChallengeStartingState_InitializesEngineAndScorecardInSync()
+    {
+        var match = new MatchEngine(20, initialRuns: 159, initialWickets: 9, initialLegalBalls: 114);
+        var bowlers = Enumerable.Range(1, 5).Select(index => NewPlayer($"Bowler {index}")).ToArray();
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(), bowlers, 20,
+            startingRuns: 159, startingWickets: 9, startingLegalBalls: 114);
+
+        Assert.Equal(159, match.Runs);
+        Assert.Equal(9, match.Wickets);
+        Assert.Equal(6, match.BallsRemaining);
+        Assert.Equal("19.0", match.OversText);
+        Assert.Equal("Batter 10", scorecard.Striker?.Player.Name);
+        Assert.Equal("Batter 11", scorecard.NonStriker?.Player.Name);
+        Assert.True(scorecard.Matches(match));
+
+        match.AddRuns(4);
+        scorecard.RecordRuns(4);
+        Assert.Equal(163, match.Runs);
+        Assert.True(scorecard.Matches(match));
+
+        match.AddWicket();
+        scorecard.RecordWicket();
+        Assert.True(match.IsComplete);
+        Assert.Equal(10, match.Wickets);
+        Assert.Null(scorecard.Striker);
+        Assert.Null(scorecard.NonStriker);
+        Assert.True(scorecard.Matches(match));
+    }
+
+    [Fact]
+    public void ChallengeStartingWithEightWickets_AllowsOnlyTwoMoreDismissals()
+    {
+        var match = new MatchEngine(2, initialRuns: 80, initialWickets: 8, initialLegalBalls: 6);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { NewPlayer("Bowler 1"), NewPlayer("Bowler 2") },
+            2, startingRuns: 80, startingWickets: 8, startingLegalBalls: 6);
+
+        Assert.Equal("Batter 9", scorecard.Striker?.Player.Name);
+        Assert.Equal("Batter 10", scorecard.NonStriker?.Player.Name);
+
+        match.AddWicket();
+        scorecard.RecordWicket();
+        Assert.Equal(9, match.Wickets);
+        Assert.Equal("Batter 11", scorecard.Striker?.Player.Name);
+        Assert.True(scorecard.Matches(match));
+
+        match.AddWicket();
+        scorecard.RecordWicket();
+        Assert.Equal(10, match.Wickets);
+        Assert.Null(scorecard.Striker);
+        Assert.Null(scorecard.NonStriker);
+        Assert.True(scorecard.Matches(match));
+    }
+
+    [Fact]
+    public void ChallengeBeginningAtNineteenOvers_ChangesBowlerAfterSixMoreLegalBalls()
+    {
+        var firstBowler = NewPlayer("Bowler 1");
+        var secondBowler = NewPlayer("Bowler 2");
+        var match = new MatchEngine(20, initialRuns: 159, initialWickets: 9, initialLegalBalls: 114);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            new[] { firstBowler, secondBowler, NewPlayer("Bowler 3"), NewPlayer("Bowler 4"), NewPlayer("Bowler 5") },
+            20, startingRuns: 159, startingWickets: 9, startingLegalBalls: 114);
+
+        for (int ball = 0; ball < 6; ball++)
+        {
+            match.AddDotBall();
+            scorecard.RecordDotBall();
+        }
+
+        Assert.Equal("20.0", match.OversText);
+        Assert.Equal(0, match.BallsRemaining);
+        Assert.Same(secondBowler, scorecard.CurrentBowler?.Player);
+        Assert.True(scorecard.Matches(match));
+    }
+
 }
