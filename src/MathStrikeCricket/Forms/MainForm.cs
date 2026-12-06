@@ -12,8 +12,6 @@ public sealed class MainForm : Form
     private readonly IReadOnlyList<Team> _teams = TeamCatalog.GetTeams();
     private readonly QuestionGenerator _questions = new();
     private MatchEngine? _match;
-    private InningsScorecard? _scorecard;
-    private string _firstInningsScorecardText = string.Empty;
     private MatchConfiguration _configuration = new();
 
     // Match-level state is retained between the first and second innings.
@@ -237,10 +235,6 @@ public sealed class MainForm : Form
         _firstInningsRuns = _challengeSituation.Target - 1;
         _firstInningsWickets = 0;
         _firstInningsOvers = "Challenge target";
-        _firstInningsScorecardText =
-            $"TARGET SET: {_challengeSituation.Target}{Environment.NewLine}" +
-            $"Starting situation: {_challengeSituation.CurrentRuns}/{_challengeSituation.WicketsLost} " +
-            $"after {_challengeSituation.CompletedOvers}.{_challengeSituation.BallsInCurrentOver} overs.";
         _isSecondInnings = true;
         _isChallengeMode = true;
         StartInnings(batting, bowling);
@@ -254,7 +248,6 @@ public sealed class MainForm : Form
         _firstInningsRuns = 0;
         _firstInningsWickets = 0;
         _firstInningsOvers = "0.0";
-        _firstInningsScorecardText = string.Empty;
         _isSecondInnings = false;
         StartInnings(batting, bowling);
     }
@@ -279,9 +272,6 @@ public sealed class MainForm : Form
         int startingBalls = _isChallengeMode && _challengeSituation is not null
             ? _challengeSituation.BallsBowled : 0;
         _match = new MatchEngine(_configuration.OversPerInnings, startingRuns, startingWickets, startingBalls);
-        // The question-only game tracks match totals; player-by-player scorecards are not used.
-        _scorecard = null;
-
         // A positive target activates early completion when the chase is successful.
         if (_isSecondInnings)
             _match.Target = _firstInningsRuns + 1;
@@ -579,23 +569,6 @@ public sealed class MainForm : Form
         again.Click += (_, _) => ShowLevelSelection();
         panel.Controls.Add(again);
         _content.Controls.Add(panel);
-    }
-
-    /// <summary>Creates a read-only, scrollable scorecard for innings and match summaries.</summary>
-    private static TextBox MakeScorecardBox(string text, int top, int width, int height)
-    {
-        return new TextBox
-        {
-            Multiline = true,
-            ReadOnly = true,
-            ScrollBars = ScrollBars.Both,
-            WordWrap = false,
-            Font = new Font("Consolas", 9F),
-            BackColor = Color.FromArgb(248, 250, 252),
-            ForeColor = Color.FromArgb(35, 49, 66),
-            Bounds = new Rectangle(30, top, width, height),
-            Text = text
-        };
     }
 
     private Panel CreateCard()
