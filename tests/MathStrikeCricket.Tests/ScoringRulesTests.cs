@@ -567,4 +567,44 @@ public sealed class ScoringRulesTests
         Assert.Equal(90, new MatchEngine(120).OversLimit);
     }
 
+
+    [Fact]
+    public void MatchResult_ChasingSideWinsByRemainingWickets()
+    {
+        MatchResult result = MatchResultCalculator.Calculate(
+            "Team A", "Team B", 150, 151, 3, 151);
+
+        Assert.Equal("Team B won by 7 wicket(s)!", result.Summary);
+        Assert.Equal("Team B", result.WinnerLine);
+    }
+
+    [Fact]
+    public void MatchResult_FirstInningsSideWinsByRunMargin()
+    {
+        MatchResult result = MatchResultCalculator.Calculate(
+            "Team A", "Team B", 150, 120, 8, 151);
+
+        Assert.Equal("Team A won by 30 run(s)!", result.Summary);
+        Assert.Equal("Team A", result.WinnerLine);
+    }
+
+    [Fact]
+    public void MatchResult_EqualScoresAfterCompletedChaseAreATie()
+    {
+        MatchResult result = MatchResultCalculator.Calculate(
+            "Team A", "Team B", 150, 150, 10, 151);
+
+        Assert.Equal("The match is tied!", result.Summary);
+        Assert.Equal("TIE", result.WinnerLine);
+    }
+
+    [Fact]
+    public void MatchResult_ReachingTargetTakesPrecedenceOverEqualFirstInningsScore()
+    {
+        MatchResult result = MatchResultCalculator.Calculate(
+            "Team A", "Team B", 150, 151, 10, 151);
+
+        Assert.Equal("Team B won by 0 wicket(s)!", result.Summary);
+        Assert.Equal("Team B", result.WinnerLine);
+    }
 }
