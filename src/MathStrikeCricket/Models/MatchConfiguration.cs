@@ -14,7 +14,7 @@ public sealed class MatchConfiguration
     public Player? WicketkeeperA { get; set; }
     public Player? CaptainB { get; set; }
     public Player? WicketkeeperB { get; set; }
-    public DifficultyLevel Difficulty { get; set; } = DifficultyLevel.Medium;
+    public DifficultyLevel Difficulty { get; set; } = DifficultyLevel.Hard;
     public int OversPerInnings { get; set; } = 20;
     public int QuestionTimeSeconds { get; set; } = 30;
     public int BattingPowerplayOvers { get; set; } = 6;
