@@ -90,7 +90,7 @@ public static class MatchChallengePlanCatalog
         MatchChallengeStage? stage = plan.Stages
             .Where(item => item.InningsNumber == inningsNumber)
             .OrderBy(item => item.Order)
-            .FirstOrDefault(item => IsEligible(item, legalBalls, wicketsLost, runsRequired, ballsRemaining));
+            .LastOrDefault(item => IsEligible(item, legalBalls, wicketsLost, runsRequired, ballsRemaining));
 
         if (stage is null)
             return new(ChallengeStageStatus.AutoSimulation, null);
