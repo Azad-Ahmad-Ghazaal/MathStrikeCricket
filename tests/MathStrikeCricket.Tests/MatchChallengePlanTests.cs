@@ -51,4 +51,31 @@ public sealed class MatchChallengePlanTests
         Assert.Equal(ChallengeStageStatus.MatchComplete, decision.Status);
         Assert.Null(decision.Stage);
     }
+
+    [Fact]
+    public void SecondInnings_PhaseBoundariesRequireBothLatePressureConditions()
+    {
+        var atOpeningEnd = MatchChallengePlanCatalog.Resolve(Plan, 2, 12, 0, 100);
+        var oneBallBeforePressure = MatchChallengePlanCatalog.Resolve(Plan, 2, 101, 1, 24);
+        var tooManyRunsRequired = MatchChallengePlanCatalog.Resolve(Plan, 2, 102, 1, 25);
+        var exactPressureBoundary = MatchChallengePlanCatalog.Resolve(Plan, 2, 102, 1, 24);
+
+        Assert.Equal(ChallengeStageStatus.AutoSimulation, atOpeningEnd.Status);
+        Assert.Equal(ChallengeStageStatus.AutoSimulation, oneBallBeforePressure.Status);
+        Assert.Equal(ChallengeStageStatus.AutoSimulation, tooManyRunsRequired.Status);
+        Assert.Equal(ChallengeStageStatus.ActiveChallenge, exactPressureBoundary.Status);
+        Assert.Equal(5, exactPressureBoundary.Stage!.Order);
+    }
+
+    [Fact]
+    public void FirstInnings_FourthWicketBoundarySwitchesFromQuestionsToSimulation()
+    {
+        var threeWickets = MatchChallengePlanCatalog.Resolve(Plan, 1, 119, 3, 0);
+        var fourWickets = MatchChallengePlanCatalog.Resolve(Plan, 1, 119, 4, 0);
+
+        Assert.Equal(ChallengeStageStatus.ActiveChallenge, threeWickets.Status);
+        Assert.Equal(ChallengeStageStatus.AutoSimulation, fourWickets.Status);
+        Assert.Equal(2, fourWickets.Stage!.Order);
+    }
+
 }
