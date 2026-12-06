@@ -101,4 +101,23 @@ public sealed class MatchEngine
         if (IsComplete) return;
         LegalBalls++;
     }
+
+    /// <summary>
+    /// Advances an innings to a later simulated checkpoint without replaying each skipped ball.
+    /// This is reserved for the campaign's planned fast-forward sections.
+    /// </summary>
+    public void FastForwardTo(int runs, int wickets, int legalBalls)
+    {
+        if (IsComplete)
+            return;
+
+        if (runs < Runs || wickets < Wickets || wickets is < 0 or > 10 ||
+            legalBalls < LegalBalls || legalBalls > OversLimit * 6)
+            throw new ArgumentOutOfRangeException(nameof(runs),
+                "A fast-forward checkpoint cannot move an innings backwards or exceed its limits.");
+
+        Runs = runs;
+        Wickets = wickets;
+        LegalBalls = legalBalls;
+    }
 }
