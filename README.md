@@ -1,47 +1,58 @@
 # MathStrike Cricket
 
-**MathStrike Cricket** is an offline-first C# Windows Forms cricket game. A player solves a maths question to earn the chance to choose a batting shot. The game combines cricket innings, team management, scorecards, and a level-based campaign.
+**MathStrike Cricket** is an offline-first, question-based cricket challenge game built with C# and Windows Forms. The player solves maths questions to influence a cricket match. The game focuses on questions, the timer, and the score — not on controlling animated cricket players.
 
 ## Technology
 
 - C# with .NET 8
-- Windows Forms desktop UI (Windows x64)
+- Windows Forms desktop application (Windows x64)
 - Visual Studio solution: `MathStrikeCricket.sln`
-- Local question generation and local JSON persistence
+- Locally generated maths questions
+- Local JSON storage for campaign progress
 - xUnit automated tests
 
-## Game flow
+## Campaign
 
-1. Select an available campaign level. The first five levels are initially unlocked.
-2. Review the fixture and configure difficulty, innings overs, and batting/bowling powerplay overs.
-3. Select the Playing XI for both teams, arrange the batting order, and assign captain and wicketkeeper.
-4. Conduct the toss and choose whether the toss-winning side bats or bowls first.
-5. Answer timed maths questions, then choose a shot when the answer is correct.
-6. Complete the chase to see the result and both innings scorecards.
+1. Select a historical match level from the campaign.
+2. The first five levels are unlocked initially.
+3. Complete all five levels in the current batch to unlock the next five.
+4. Select the difficulty: Easy, Hard, or Expert.
+5. Start the challenge and answer the questions before time runs out.
 
-The next batch of five levels unlocks only after every level in the current batch has been completed. Campaign progress is stored locally on the computer.
+Campaign progress is saved locally on the computer. A completed level remains marked as completed.
 
-## Cricket and maths mechanics
+## Question and scoring rules
 
-- Difficulty choices: Easy, Hard, and Expert. Powerplay phases can adjust question difficulty.
-- Correct answers enable batting shot selection; shot risk and player skill affect the outcome.
-- Wrong answers can result in a wicket, except on a free hit.
-- Skipped or timed-out questions result in a dot ball.
-- Wides and no-balls are supported. Extras do not consume a legal delivery; a no-ball grants a free hit.
-- Live innings totals, wickets, legal overs, run rate, target, required runs, and required run rate.
-- Batter statistics: runs, balls faced, fours, sixes, strike rate, and dismissal.
-- Bowler statistics: overs, runs conceded, wickets, and economy.
-- Strike rotation, new-batter progression, bowler rotation, and over-end changes.
-- Static cricket-pitch illustration only: no 3D environment, player characters, or character animations.
+Each question starts with a 60-second allowance.
 
-## Local data
+- **Batting challenge:** a correct answer earns 2 runs; an incorrect answer costs a wicket; timeout is a dot ball.
+- **Bowling challenge:** a correct answer takes a wicket; an incorrect answer gives the batting side 2 runs; timeout gives the batting side 1 run.
+- There are no shot-selection, delivery, player-control, pitch-movement, or character-animation mechanics.
 
-The application stores data under the current Windows user's Local Application Data folder:
+### Time bank
+
+- Answering before the 60-second allowance ends saves the unused seconds.
+- If a later question reaches its 60-second limit, saved seconds are used as extra time.
+- The time bank carries across both innings of the match.
+- The bank resets when a new level starts.
+
+### Level 11 — 2021 T20 World Cup: India vs Pakistan
+
+Level 11 uses a multi-phase match plan:
+- Pakistan bowling questions continue until India lose four wickets.
+- The remaining first-innings overs are automatically simulated while preserving the player's earned runs and wickets.
+- Pakistan then faces batting questions for the opening 12 legal balls.
+- The middle overs are automatically simulated to the late-match checkpoint.
+- Batting questions return for the final pressure phase.
+- The final result depends on the player's answers; the match outcome is not pre-decided.
+
+## Offline data
+
+The game generates maths questions locally and does not need an internet connection during play.
+
+Campaign progress is stored under the current Windows user's Local Application Data folder:
 
 - `MathStrikeCricket/level-progress.json` — completed campaign levels.
-- `MathStrikeCricket/custom-players.json` — players added to team squads.
-
-Math questions are generated locally. The core game does not require an internet connection after installation.
 
 ## Build and run on Windows
 
@@ -59,25 +70,18 @@ dotnet run --project src/MathStrikeCricket/MathStrikeCricket.csproj
 dotnet test tests/MathStrikeCricket.Tests/MathStrikeCricket.Tests.csproj --configuration Release
 ```
 
-The current automated suite contains 32 tests covering scoring, delivery rules, innings scorecard consistency, campaign unlocking, and fixture/team availability.
+## Download the Windows x64 build
 
-## Publish a self-contained Windows x64 executable
-
-```powershell
-dotnet publish src/MathStrikeCricket/MathStrikeCricket.csproj --configuration Release --runtime win-x64 --self-contained true /p:PublishSingleFile=true
-```
-
-The GitHub Actions workflow also builds and publishes the Windows x64 application. Open the repository's **Actions** tab, select the successful **Windows build** run, and download the `MathStrikeCricket-Windows-x64` artifact.
+The GitHub Actions **Windows build** workflow publishes a self-contained Windows x64 application. Open the repository's **Actions** tab, select a successful **Windows build** run, and download the `MathStrikeCricket-Windows-x64` artifact. Extract the artifact and keep the published files together in the same folder before launching `MathStrikeCricket.exe`.
 
 ## Repository layout
 
-- `src/MathStrikeCricket/Forms` — main game flow, player selection, and match-condition forms.
-- `src/MathStrikeCricket/Models` — teams, players, match settings, levels, questions, and game enums.
-- `src/MathStrikeCricket/Services` — innings scoring, delivery rules, question generation, shot resolution, team catalog, and campaign progress.
-- `src/MathStrikeCricket/Controls` — custom-drawn static cricket pitch panel.
+- `src/MathStrikeCricket/Forms` — Windows Forms screens and main match flow.
+- `src/MathStrikeCricket/Models` — match, team, question, and campaign models.
+- `src/MathStrikeCricket/Services` — question generation, scoring, match phases, and campaign progress.
 - `tests/MathStrikeCricket.Tests` — automated regression tests.
-- `.github/workflows` — Windows build/publish and automated test workflows.
+- `.github/workflows` — Windows build and automated test workflows.
 
-## Verification note
+## Verification
 
-The latest `development` commit was built and published successfully by GitHub Actions, and all 32 automated tests passed. Automated build and unit tests do not replace a final hands-on playthrough on the target Windows PC; test the downloaded executable on the submission computer before presenting it.
+The `development` branch's latest commit is built and published by GitHub Actions. The Windows build and scoring test workflows both passed for commit `da3fc3d`. Automated tests verify code behaviour; a final hands-on playthrough on the target Windows PC is still recommended before submission.
