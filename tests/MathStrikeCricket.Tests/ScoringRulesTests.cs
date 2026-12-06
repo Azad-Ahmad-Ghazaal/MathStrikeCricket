@@ -205,6 +205,33 @@ public sealed class ScoringRulesTests
     }
 
     [Fact]
+    public void FastForwardTo_AdvancesScoreAndMatchPositionWithoutReplayingDeliveries()
+    {
+        var match = new MatchEngine(20, initialRuns: 42, initialWickets: 4, initialLegalBalls: 24);
+
+        match.FastForwardTo(runs: 151, wickets: 7, legalBalls: 120);
+
+        Assert.Equal(151, match.Runs);
+        Assert.Equal(7, match.Wickets);
+        Assert.Equal(120, match.LegalBalls);
+        Assert.Equal("20.0", match.OversText);
+        Assert.True(match.IsComplete);
+    }
+
+    [Fact]
+    public void FastForwardTo_RejectsMovingTheMatchBackwards()
+    {
+        var match = new MatchEngine(20, initialRuns: 42, initialWickets: 4, initialLegalBalls: 24);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            match.FastForwardTo(runs: 40, wickets: 4, legalBalls: 30));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            match.FastForwardTo(runs: 50, wickets: 3, legalBalls: 30));
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            match.FastForwardTo(runs: 50, wickets: 4, legalBalls: 23));
+    }
+
+    [Fact]
     public void MatchEngine_StopsAcceptingDeliveriesAfterOversComplete()
     {
         var match = new MatchEngine(1);
