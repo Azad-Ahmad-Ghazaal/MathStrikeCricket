@@ -372,4 +372,70 @@ public sealed class ScoringRulesTests
         Assert.Equal(3, scorecard.WicketsLost);
     }
 
+    [Theory]
+    [InlineData(QuestionShotType.Single, 1)]
+    [InlineData(QuestionShotType.Double, 2)]
+    [InlineData(QuestionShotType.Four, 4)]
+    [InlineData(QuestionShotType.Six, 6)]
+    public void CorrectMathAnswer_UsesSelectedShotRuns(QuestionShotType shot, int expectedRuns)
+    {
+        var rules = new DeliveryRules(2);
+
+        QuestionAttemptResult result = rules.Resolve(QuestionAttemptType.Correct, shot);
+
+        Assert.Equal(expectedRuns, result.RunsScored);
+        Assert.False(result.IsWicket);
+        Assert.True(result.IsLegalBall);
+        Assert.False(result.WasFreeHit);
+    }
+
+    [Fact]
+    public void WrongMathAnswer_ResultsInWicketOnNormalDelivery()
+    {
+        var rules = new DeliveryRules(1);
+
+        QuestionAttemptResult result =
+            rules.Resolve(QuestionAttemptType.Wrong, QuestionShotType.Single);
+
+        Assert.Equal(0, result.RunsScored);
+        Assert.True(result.IsWicket);
+        Assert.True(result.IsLegalBall);
+        Assert.False(result.WasFreeHit);
+    }
+
+    [Theory]
+    [InlineData(QuestionAttemptType.Skipped)]
+    [InlineData(QuestionAttemptType.TimedOut)]
+    public void SkippedOrTimedOutQuestion_IsDotBallWithoutWicket(QuestionAttemptType attempt)
+    {
+        var rules = new DeliveryRules(1);
+
+        QuestionAttemptResult result =
+            rules.Resolve(attempt, QuestionShotType.Single);
+
+        Assert.Equal(0, result.RunsScored);
+        Assert.False(result.IsWicket);
+        Assert.True(result.IsLegalBall);
+        Assert.False(result.WasFreeHit);
+    }
+
+    [Theory]
+    [InlineData(QuestionAttemptType.Wrong)]
+    [InlineData(QuestionAttemptType.Skipped)]
+    [InlineData(QuestionAttemptType.TimedOut)]
+    public void FailedFreeHitQuestion_NeverDismissesBatter(QuestionAttemptType attempt)
+    {
+        var rules = new DeliveryRules(1);
+        Assert.True(rules.TryRegisterNoBall());
+
+        QuestionAttemptResult result =
+            rules.Resolve(attempt, QuestionShotType.Six);
+
+        Assert.Equal(0, result.RunsScored);
+        Assert.False(result.IsWicket);
+        Assert.True(result.IsLegalBall);
+        Assert.True(result.WasFreeHit);
+        Assert.False(rules.IsFreeHitPending);
+    }
+
 }
