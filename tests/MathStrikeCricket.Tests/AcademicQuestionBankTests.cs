@@ -41,7 +41,7 @@ public sealed class AcademicQuestionBankTests
     public void Bank_ContainsEqualSingleDoubleFourAndSixScoringQuestions()
     {
         var bank = new AcademicQuestionBank(new Random(21));
-        var questions = Enumerable.Range(0, 200)
+        var questions = Enumerable.Range(0, 400)
             .Select(_ => bank.GetNextQuestion(DifficultyLevel.Hard)!)
             .ToList();
 
@@ -55,7 +55,7 @@ public sealed class AcademicQuestionBankTests
     public void Bank_ShufflesAgainOnlyAfterAllFourHundredQuestionsHaveBeenUsed()
     {
         var bank = new AcademicQuestionBank(new Random(12));
-        var firstCycle = Enumerable.Range(0, 200)
+        var firstCycle = Enumerable.Range(0, 400)
             .Select(_ => bank.GetNextQuestion(DifficultyLevel.Hard)!.Id)
             .ToHashSet();
 
