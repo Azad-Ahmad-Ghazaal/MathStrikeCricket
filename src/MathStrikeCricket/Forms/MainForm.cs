@@ -396,7 +396,7 @@ public sealed class MainForm : Form
             return;
         }
 
-        // Pull one shuffled MCQ. No question repeats until the complete 200-item bank is used.
+        // Pull one shuffled MCQ. No question repeats until the complete 400-item bank is used.
         _currentQuestion = _questions.GetNextQuestion(
             _configuration.Difficulty,
             _isBowlingChallenge,
