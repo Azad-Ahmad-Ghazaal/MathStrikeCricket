@@ -1,6 +1,6 @@
 namespace MathStrikeCricket.Forms;
 
-partial class MainForm
+public sealed partial class MainForm
 {
     private System.ComponentModel.IContainer? components = null;
 
