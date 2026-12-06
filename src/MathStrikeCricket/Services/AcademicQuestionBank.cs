@@ -138,7 +138,7 @@ public sealed class AcademicQuestionBank
             ["Impulse equals change in:", "Energy", "Momentum", "Power", "Displacement", "1"],
             ["The weight of a body is:", "Its mass", "Gravitational force on it", "Its density", "Its volume", "1"],
             ["Mass is measured in:", "Newton", "Kilogram", "Joule", "Pascal", "1"],
-            ["The acceleration due to gravity near Earth's surface is approximately:", "4.9 m/s²", "9.8 m/s²", "ал 98 m/s²", "zero", "1"],
+            ["The acceleration due to gravity near Earth's surface is approximately:", "4.9 m/s²", "9.8 m/s²", "98 m/s²", "zero", "1"],
             ["Work is zero when force is perpendicular to:", "Mass", "Displacement", "Time", "Velocity always", "1"],
             ["Kinetic energy depends on:", "Mass and speed squared", "Mass only", "Height only", "Time only", "0"],
             ["Gravitational potential energy near Earth is:", "½mv²", "mgh", "F/t", "mv", "1"],
@@ -190,9 +190,9 @@ public sealed class AcademicQuestionBank
             Add($"Find the derivative of {n}x².", $"{n}x", $"{2 * n}x", $"{n}x²", $"{2 * n}", 1, MathSubject.Mathematics12, QuestionDifficulty.Advanced);
             Add($"Find the area of a triangle with base {n * 2} cm and height 5 cm.", (n * 5).ToString() + " cm²", (n * 10).ToString() + " cm²", (n * 2).ToString() + " cm²", (n * 5 + 5).ToString() + " cm²", 0, MathSubject.Mathematics11, QuestionDifficulty.Basic);
             Add($"Convert {n * 30}° into radians.", $"{n}π/6", $"{n}π/3", $"{n}π/2", $"{n}π", 0, MathSubject.Trigonometry, QuestionDifficulty.Advanced);
-            Add($"Evaluate sin({n * 30}°) using standard angles.", "0", "1/2", "√3/2", "1", n == 2 ? 2 : n == 3 ? 3 : n == 1 ? 1 : n == 4 ? 0 : 3, MathSubject.Trigonometry, QuestionDifficulty.Advanced);
+            Add($"Evaluate sin({n * 30}°) using standard angles.", "0", "1/2", "√3/2", "1", n == 2 ? 2 : n == 3 ? 3 : n == 1 ? 1 : n == 4 ? 2 : 1, MathSubject.Trigonometry, QuestionDifficulty.Advanced);
             Add($"A car travels {n * 12} km in {n * 2} hours. Its average speed is:", "4 km/h", "6 km/h", "8 km/h", "12 km/h", 1, MathSubject.Mathematics11, QuestionDifficulty.Basic);
-            Add($"Find the mean of {n}, {n + 2}, and {n + 4}.", (n + 1).ToString(), (n + 2).ToString(), (n + 3).ToString(), (n + 4).ToString(), 2, MathSubject.Mathematics11, QuestionDifficulty.Basic);
+            Add($"Find the mean of {n}, {n + 2}, and {n + 4}.", (n + 1).ToString(), (n + 2).ToString(), (n + 3).ToString(), (n + 4).ToString(), 1, MathSubject.Mathematics11, QuestionDifficulty.Basic);
             Add($"If tan θ = 1 and θ is acute, θ equals:", "30°", "45°", "60°", "90°", 1, MathSubject.Trigonometry, QuestionDifficulty.Basic);
         }
 
@@ -207,7 +207,7 @@ public sealed class AcademicQuestionBank
             Add($"A device uses 12 V and {n} A. Find its electrical power.", $"{n * 6} W", $"{n * 12} W", $"{n * 18} W", $"{n * 24} W", 1, MathSubject.PhysicsNumericals, QuestionDifficulty.Basic);
             Add($"A 6 Ω resistor carries {n} A. Find the voltage across it.", $"{n * 3} V", $"{n * 6} V", $"{n * 9} V", $"{n * 12} V", 1, MathSubject.PhysicsNumericals, QuestionDifficulty.Basic);
             Add($"A wave has frequency {n * 2} Hz. Find its time period.", $"{(1.0 / (n * 2)):0.###} s", $"{(1.0 / n):0.###} s", $"{(2.0 / n):0.###} s", $"{(n * 2)} s", 0, MathSubject.PhysicsNumericals, QuestionDifficulty.Advanced);
-            Add($"A 2 kg body has speed {n * 2} m/s. Its kinetic energy is:", $"{n * n} J", $"{2 * n * n} J", $"{4 * n} J", $"{n * n * 2 + 2} J", 1, MathSubject.PhysicsNumericals, QuestionDifficulty.Advanced);
+            Add($"A 2 kg body has speed {n * 2} m/s. Its kinetic energy is:", $"{n * n} J", $"{2 * n * n} J", $"{4 * n * n} J", $"{n * n * 2 + 2} J", 2, MathSubject.PhysicsNumericals, QuestionDifficulty.Advanced);
             Add($"A machine does {n * 100} J of work in 10 s. Its power is:", $"{n * 5} W", $"{n * 10} W", $"{n * 15} W", $"{n * 20} W", 1, MathSubject.PhysicsNumericals, QuestionDifficulty.Basic);
         }
 
