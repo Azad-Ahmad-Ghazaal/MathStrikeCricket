@@ -28,7 +28,7 @@ public sealed class MatchLevelDefinition
     public void Validate()
     {
         if (LevelNumber is < 1 or > 11)
-            throw new InvalidOperationException("Level number must be between 1 and 10.");
+            throw new InvalidOperationException("Level number must be between 1 and 11.");
         if (Year < 1900 || string.IsNullOrWhiteSpace(MatchTitle) ||
             string.IsNullOrWhiteSpace(Tournament) ||
             string.IsNullOrWhiteSpace(TeamA) || string.IsNullOrWhiteSpace(TeamB))
