@@ -266,10 +266,13 @@ public sealed class InningsScorecard
         var lines = new List<string>
         {
             $"INNINGS TOTAL: {TotalRuns}/{WicketsLost}  ({LegalBallsBowled / 6}.{LegalBallsBowled % 6} overs)",
-            $"BATTER RUNS (CHALLENGE): {TotalBatRuns}  |  EXTRAS (CHALLENGE): {TotalExtras}",
+            $"BATTER RUNS: {TotalBatRuns}  |  EXTRAS: {TotalExtras}",
         };
         if (_startingRuns > 0 || _startingWickets > 0 || _startingLegalBalls > 0)
+        {
             lines.Add($"CHALLENGE START: {_startingRuns}/{_startingWickets} after {_startingLegalBalls / 6}.{_startingLegalBalls % 6} overs");
+            lines.Add("Player figures below cover this challenge period only.");
+        }
         lines.AddRange(new[] {
             "",
             "BATTING",
