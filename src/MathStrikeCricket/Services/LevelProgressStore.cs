@@ -28,6 +28,32 @@ public static class LevelProgressStore
         }
     }
 
+    /// <summary>
+    /// Calculates unlocked slots in the ordered campaign. A new batch opens only
+    /// when every level in the currently unlocked batch has been completed.
+    /// </summary>
+    public static int GetUnlockedCount(
+        IReadOnlyList<int> orderedLevelNumbers,
+        IReadOnlySet<int> completedLevels)
+    {
+        if (orderedLevelNumbers.Count == 0) return 0;
+
+        int unlocked = Math.Min(5, orderedLevelNumbers.Count);
+        while (unlocked < orderedLevelNumbers.Count)
+        {
+            int previousBatchStart = unlocked - 5;
+            bool previousBatchCompleted = orderedLevelNumbers
+                .Skip(previousBatchStart)
+                .Take(5)
+                .All(completedLevels.Contains);
+
+            if (!previousBatchCompleted) break;
+            unlocked = Math.Min(unlocked + 5, orderedLevelNumbers.Count);
+        }
+
+        return unlocked;
+    }
+
     /// <summary>Marks a level complete after its full two-innings match has ended.</summary>
     public static void MarkCompleted(int levelNumber)
     {
