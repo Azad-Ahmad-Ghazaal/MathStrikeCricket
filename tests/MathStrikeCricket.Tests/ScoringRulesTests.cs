@@ -342,13 +342,13 @@ public sealed class ScoringRulesTests
         scorecard.RecordWicket();
 
         Assert.True(match.IsComplete);
-        Assert.Equal(10, scorecard.Batters.Count);
+        Assert.Equal(11, scorecard.Batters.Count);
         Assert.Equal(10, wicketsAfterAllOut);
         Assert.Equal(runsAfterAllOut, scorecard.TotalRuns);
         Assert.Equal(ballsAfterAllOut, scorecard.LegalBallsBowled);
         Assert.Equal(wicketsAfterAllOut, scorecard.WicketsLost);
         Assert.Null(scorecard.Striker);
-        Assert.Null(scorecard.NonStriker);
+        Assert.Equal("Batter 2", scorecard.NonStriker?.Player.Name);
         Assert.True(scorecard.Matches(match));
     }
 
