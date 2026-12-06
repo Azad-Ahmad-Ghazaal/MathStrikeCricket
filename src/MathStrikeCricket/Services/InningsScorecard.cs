@@ -89,6 +89,11 @@ public sealed class InningsScorecard
     private int _nextBatterIndex;
     private int _bowlerIndex;
 
+    // A challenge may begin after part of the innings has already been played.
+    private readonly int _startingRuns;
+    private readonly int _startingWickets;
+    private readonly int _startingLegalBalls;
+
     // Extras are tracked separately so the innings summary can reconcile with team totals.
     public int Byes { get; private set; }
     public int LegByes { get; private set; }
@@ -98,9 +103,9 @@ public sealed class InningsScorecard
 
     // Team total is batter runs plus all extras; wickets and balls are derived from player figures.
     public int TotalBatRuns => _batters.Sum(batter => batter.Runs);
-    public int TotalRuns => TotalBatRuns + TotalExtras;
-    public int WicketsLost => _batters.Count(batter => batter.IsOut);
-    public int LegalBallsBowled => _bowlers.Sum(bowler => bowler.LegalBalls);
+    public int TotalRuns => _startingRuns + TotalBatRuns + TotalExtras;
+    public int WicketsLost => _startingWickets + _batters.Count(batter => batter.IsOut);
+    public int LegalBallsBowled => _startingLegalBalls + _bowlers.Sum(bowler => bowler.LegalBalls);
 
     /// <summary>Checks that this detailed scorecard agrees with the live innings engine.</summary>
     public bool Matches(MatchEngine match) =>
@@ -117,12 +122,26 @@ public sealed class InningsScorecard
     public BatterScore? NonStriker { get; private set; }
     public BowlerFigures? CurrentBowler => _bowlers.Count == 0 ? null : _bowlers[_bowlerIndex % _bowlers.Count];
 
-    public InningsScorecard(IReadOnlyList<Player> battingOrder, IReadOnlyList<Player> bowlingOrder, int oversLimit)
+    public InningsScorecard(
+        IReadOnlyList<Player> battingOrder,
+        IReadOnlyList<Player> bowlingOrder,
+        int oversLimit,
+        int startingRuns = 0,
+        int startingWickets = 0,
+        int startingLegalBalls = 0)
     {
         if (battingOrder.Count != 11 || bowlingOrder.Count == 0)
             throw new ArgumentException("The batting XI must contain eleven players and at least one bowling option.");
+        if (startingRuns < 0 || startingWickets is < 0 or > 9 ||
+            startingLegalBalls < 0 || startingLegalBalls > Math.Max(1, oversLimit) * 6 ||
+            battingOrder.Count - startingWickets < 2)
+            throw new ArgumentOutOfRangeException(nameof(startingRuns), "The starting scorecard state is invalid.");
 
+        _startingRuns = startingRuns;
+        _startingWickets = startingWickets;
+        _startingLegalBalls = startingLegalBalls;
         _battingOrder = battingOrder.ToList();
+        _nextBatterIndex = startingWickets;
 
         // A bowler may deliver at most one fifth of the innings, rounded up.
         int inningsOvers = Math.Max(1, oversLimit);
@@ -138,6 +157,7 @@ public sealed class InningsScorecard
                 $"At least {minimumBowlersRequired} bowlers are required for a {inningsOvers}-over innings.");
 
         _bowlers.AddRange(bowlingOrder.Select(player => new BowlerFigures(player)));
+        // Players dismissed before a challenge are skipped; the next two form the crease.
         Striker = BringInNextBatter();
         NonStriker = BringInNextBatter();
     }
@@ -218,7 +238,7 @@ public sealed class InningsScorecard
     private void FinishDelivery()
     {
         // Every six legal deliveries complete an over and exchange ends.
-        int totalBalls = _bowlers.Sum(bowler => bowler.LegalBalls);
+        int totalBalls = LegalBallsBowled;
         if (totalBalls > 0 && totalBalls % 6 == 0)
         {
             SwapStrike();
@@ -246,11 +266,15 @@ public sealed class InningsScorecard
         var lines = new List<string>
         {
             $"INNINGS TOTAL: {TotalRuns}/{WicketsLost}  ({LegalBallsBowled / 6}.{LegalBallsBowled % 6} overs)",
-            $"BATTER RUNS: {TotalBatRuns}  |  EXTRAS: {TotalExtras}",
+            $"BATTER RUNS (CHALLENGE): {TotalBatRuns}  |  EXTRAS (CHALLENGE): {TotalExtras}",
+        };
+        if (_startingRuns > 0 || _startingWickets > 0 || _startingLegalBalls > 0)
+            lines.Add($"CHALLENGE START: {_startingRuns}/{_startingWickets} after {_startingLegalBalls / 6}.{_startingLegalBalls % 6} overs");
+        lines.AddRange(new[] {
             "",
             "BATTING",
             "Name                 R   B   4s  6s   SR"
-        };
+        });
         lines.AddRange(_batters.Select(batter =>
             $"{batter.Player.Name,-20} {batter.Runs,3} {batter.BallsFaced,3} {batter.Fours,3} {batter.Sixes,3} {batter.StrikeRate,6}  {batter.Dismissal}"));
         lines.Add($"Extras: {TotalExtras} (B {Byes}, LB {LegByes}, NB {NoBalls}, W {Wides})");
