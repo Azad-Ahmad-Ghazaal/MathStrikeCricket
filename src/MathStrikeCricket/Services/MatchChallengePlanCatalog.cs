@@ -26,6 +26,7 @@ public static class MatchChallengePlanCatalog
                 Order = 2,
                 InningsNumber = 1,
                 Action = ChallengeStageAction.AutoSimulate,
+                StartAfterWicketsLost = 4,
                 Description = "Fast-forward the remaining India innings."
             },
             new MatchChallengeStage
@@ -42,7 +43,7 @@ public static class MatchChallengePlanCatalog
                 Order = 4,
                 InningsNumber = 2,
                 Action = ChallengeStageAction.AutoSimulate,
-                StartWhenBallsRemainingAtMost = 18,
+                StartAfterLegalBalls = 12,
                 Description = "Fast-forward the middle of Pakistan's chase."
             },
             new MatchChallengeStage
@@ -107,6 +108,10 @@ public static class MatchChallengePlanCatalog
         int runsRequired,
         int ballsRemaining)
     {
+        if (stage.StartAfterWicketsLost is int startWicketLimit && wicketsLost < startWicketLimit)
+            return false;
+        if (stage.StartAfterLegalBalls is int startBallLimit && legalBalls < startBallLimit)
+            return false;
         if (stage.EndAfterWicketsLost is int wicketLimit && wicketsLost >= wicketLimit)
             return false;
         if (stage.EndAfterLegalBalls is int ballLimit && legalBalls >= ballLimit)
