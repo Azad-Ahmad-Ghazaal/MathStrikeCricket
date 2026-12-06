@@ -7,7 +7,7 @@ namespace MathStrikeCricket.Forms;
 /// Main game window for team setup, toss, two innings, target chase, and match result.
 /// The current milestone keeps match state in this form while scoring rules live in MatchEngine.
 /// </summary>
-public sealed class MainForm : Form
+public sealed partial class MainForm : Form
 {
     private readonly IReadOnlyList<Team> _teams = TeamCatalog.GetTeams();
     private readonly AcademicQuestionBank _questions = new();
@@ -49,38 +49,18 @@ public sealed class MainForm : Form
 
     public MainForm()
     {
-        Text = "MathStrike Cricket";
-        MinimumSize = new Size(1020, 850);
-        StartPosition = FormStartPosition.CenterScreen;
-        BackColor = Color.FromArgb(241, 246, 250);
-        ForeColor = Color.FromArgb(35, 49, 66);
-        Font = new Font("Segoe UI", 10F);
+        // InitializeComponent creates the editable base layout shown by Visual Studio Designer.
+        InitializeComponent();
+
+        // Do not start gameplay or replace the design-time preview while Visual Studio is designing the form.
+        if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+            return;
 
         // A single timer is reused for every question and both innings.
         _timer.Interval = 1000;
         _timer.Tick += TimerTick;
 
-        BuildLayout();
         ShowLevelSelection();
-    }
-
-    private void BuildLayout()
-    {
-        var header = new Label
-        {
-            Text = "MATHSTRIKE CRICKET",
-            Dock = DockStyle.Top,
-            Height = 76,
-            TextAlign = ContentAlignment.MiddleCenter,
-            Font = new Font("Segoe UI", 23F, FontStyle.Bold),
-            ForeColor = Color.FromArgb(30, 116, 165)
-        };
-
-        _content.Dock = DockStyle.Fill;
-        _content.Padding = new Padding(34);
-        _content.AutoScroll = true;
-        Controls.Add(_content);
-        Controls.Add(header);
     }
 
     private MatchLevelDefinition? _selectedLevel;
