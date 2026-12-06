@@ -23,10 +23,13 @@ public static class TeamCatalog
                 ["A. Khan", "M. Raza", "S. Malik", "H. Shah", "U. Farooq", "Z. Ahmed", "R. Iqbal", "F. Ali", "D. Hussain", "B. Tariq", "N. Abbas", "K. Javed", "O. Saeed", "Y. Qureshi", "I. Noor"],
                 ["A. Sharma", "R. Verma", "K. Patel", "S. Mehta", "V. Rao", "N. Singh", "P. Das", "M. Iyer", "D. Kumar", "T. Joshi", "H. Nair", "A. Bose", "R. Gill", "S. Reddy", "J. Menon"],
                 ["J. Smith", "L. Brown", "M. Wilson", "D. Taylor", "C. Martin", "O. White", "H. Clark", "G. Lewis", "B. Walker", "A. Hall", "T. Young", "R. King", "E. Scott", "N. Green", "P. Adams"],
-                ["W. de Silva", "K. Perera", "D. Fernando", "A. Jayasuriya", "M. Bandara", "C. Samarawickrama", "R. Gunasekara", "T. Madushanka", "N. Kumara", "S. Lakshan", "P. Herath", "I. Mendis", "L. Jayawardene", "H. Silva", "B. Karunaratne"]
+                ["W. de Silva", "K. Perera", "D. Fernando", "A. Jayasuriya", "M. Bandara", "C. Samarawickrama", "R. Gunasekara", "T. Madushanka", "N. Kumara", "S. Lakshan", "P. Herath", "I. Mendis", "L. Jayawardene", "H. Silva", "B. Karunaratne"],
+                ["J. Anderson", "M. Hales", "J. Root", "B. Stokes", "J. Buttler", "H. Brook", "L. Livingstone", "S. Curran", "C. Woakes", "A. Rashid", "M. Wood", "O. Pope", "S. Bairstow", "R. Topley", "M. Ali"],
+                ["T. de Zorzi", "A. Markram", "R. van der Dussen", "H. Klaasen", "D. Miller", "A. Phehlukwayo", "M. Jansen", "K. Rabada", "A. Nortje", "K. Maharaj", "L. Ngidi", "Q. de Kock", "T. Bavuma", "W. Mulder", "G. Coetzee"],
+                ["D. Conway", "F. Allen", "K. Williamson", "D. Mitchell", "T. Latham", "G. Phillips", "M. Santner", "M. Bracewell", "T. Southee", "T. Boult", "L. Ferguson", "R. Ravindra", "I. Sodhi", "H. Nicholls", "W. Young"]
             ];
-            string[] countries = ["Pakistan", "India", "Australia", "Sri Lanka"];
-            string[] codes = ["PAK", "IND", "AUS", "SL"];
+            string[] countries = ["Pakistan", "India", "Australia", "Sri Lanka", "England", "South Africa", "New Zealand"];
+            string[] codes = ["PAK", "IND", "AUS", "SL", "ENG", "SA", "NZ"];
 
             _teams = countries.Select((country, teamIndex) =>
                 new Team(country, codes[teamIndex],
