@@ -27,6 +27,8 @@ public sealed class MainForm : Form
 
     private int _correctAnswer;
     private int _secondsLeft;
+    // Saved seconds from quick answers form a shared time bank for later questions.
+    private int _timeBankSeconds;
     private bool _inningsFinished;
     private readonly System.Windows.Forms.Timer _timer = new();
 
@@ -230,6 +232,7 @@ public sealed class MainForm : Form
     {
         if (_challengeSituation is null) return;
 
+        _timeBankSeconds = 0;
         _firstInningsTeam = bowling;
         _chasingTeam = batting;
         _firstInningsRuns = _challengeSituation.Target - 1;
@@ -350,8 +353,6 @@ public sealed class MainForm : Form
 
         _content.Controls.Add(panel);
         UpdateScore();
-        NextQuestion();        _content.Controls.Add(panel);
-        UpdateScore();
         NextQuestion();
     }
 
@@ -391,6 +392,10 @@ public sealed class MainForm : Form
         }
 
         _timer.Stop();
+        // Any unused part of the 60-second question allowance is saved for later.
+        if (_secondsLeft > 0)
+            _timeBankSeconds += _secondsLeft;
+        _secondsLeft = 0;
         _answer.Enabled = false;
         _submit.Enabled = false;
 
@@ -431,10 +436,28 @@ public sealed class MainForm : Form
     {
         if (_match is null || _inningsFinished) return;
 
-        _secondsLeft--;
-        UpdateTimerLabel();
-        if (_secondsLeft > 0) return;
+        // First consume the current question's 60-second allowance, then spend
+        // saved time from earlier quick answers as overtime.
+        if (_secondsLeft > 0)
+            _secondsLeft--;
+        else if (_timeBankSeconds > 0)
+            _timeBankSeconds--;
+        else
+        {
+            ResolveTimedOutQuestion();
+            return;
+        }
 
+        UpdateTimerLabel();
+        if (_secondsLeft > 0 || _timeBankSeconds > 0) return;
+
+        ResolveTimedOutQuestion();
+    }
+
+    /// <summary>Applies the existing timeout scoring when both base and saved time are exhausted.</summary>
+    private void ResolveTimedOutQuestion()
+    {
+        if (_match is null || _inningsFinished) return;
         _timer.Stop();
         if (_isBowlingChallenge)
         {
@@ -452,8 +475,12 @@ public sealed class MainForm : Form
         NextQuestion();
     }
 
-    private void UpdateTimerLabel() =>
-        _timerLabel.Text = $"TIME TO SOLVE: {_secondsLeft} SECONDS";
+    private void UpdateTimerLabel()
+    {
+        _timerLabel.Text = _secondsLeft > 0
+            ? $"QUESTION TIME: {_secondsLeft}s  •  SAVED TIME: {_timeBankSeconds}s"
+            : $"EXTRA TIME: {_timeBankSeconds}s";
+    }
 
     private void UpdateScore()
     {
@@ -482,7 +509,6 @@ public sealed class MainForm : Form
             _firstInningsRuns = _match.Runs;
             _firstInningsWickets = _match.Wickets;
             _firstInningsOvers = _match.OversText;
-            _firstInningsScorecardText = string.Empty;
             ShowInningsBreak();
             return;
         }
