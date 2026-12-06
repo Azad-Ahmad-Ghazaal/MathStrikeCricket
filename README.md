@@ -25,8 +25,8 @@ Campaign progress is saved locally on the computer. A completed level remains ma
 
 Each question starts with a 60-second allowance.
 
-- **Batting challenge:** a correct answer earns 2 runs; an incorrect answer costs a wicket; timeout is a dot ball.
-- **Bowling challenge:** a correct answer takes a wicket; an incorrect answer gives the batting side 2 runs; timeout gives the batting side 1 run.
+- **Batting challenge:** every question represents one legal ball. Correct answers earn the question's assigned 1, 2, 4 or 6 runs; incorrect answers cost a wicket; timeout or skip is a dot ball.
+- **Bowling challenge:** one harder question represents two legal balls (the answer resolves one delivery and the second is simulated as a dot ball), so bowling uses roughly half as many questions as batting. A correct answer takes a wicket; an incorrect answer gives the batting side 2 runs; timeout gives 1 run.
 - There are no shot-selection, delivery, player-control, pitch-movement, or character-animation mechanics.
 
 ### Time bank
@@ -48,7 +48,7 @@ Level 11 uses a multi-phase match plan:
 
 ## Offline data
 
-The game generates maths questions locally and does not need an internet connection during play.
+The game includes a shuffled 400-question offline bank: 100 Physics, 100 Trigonometry and other Maths, 100 Algebra, and 100 Basic Maths questions. Conceptual and numerical questions are mixed. Questions do not repeat until the eligible difficulty pool is exhausted.
 
 Campaign progress is stored under the current Windows user's Local Application Data folder:
 
