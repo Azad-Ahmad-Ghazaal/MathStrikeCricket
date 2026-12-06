@@ -476,7 +476,8 @@ public sealed class MainForm : Form
             _status.Text = $"Incorrect. Correct option: {_currentQuestion.Options[_currentQuestion.CorrectOptionIndex]}. WICKET!";
         }
 
-        CompleteBowlingQuestionDelivery();
+        // A bowling answer already consumes its delivery; add one simulated dot ball
+        // so a single harder question accounts for exactly two legal balls.
         CompleteBowlingQuestionDelivery();
         if (AdvanceLevelElevenPhaseIfNeeded())
             return;
@@ -570,6 +571,9 @@ public sealed class MainForm : Form
             
             _status.Text = $"Time is up. Correct option: {_currentQuestion?.Options[_currentQuestion.CorrectOptionIndex]}. No runs.";
         }
+
+        // Bowling timeouts also represent two legal balls, just like answered or skipped questions.
+        CompleteBowlingQuestionDelivery();
         if (AdvanceLevelElevenPhaseIfNeeded())
             return;
 
