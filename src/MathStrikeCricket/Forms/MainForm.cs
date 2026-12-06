@@ -124,8 +124,10 @@ public sealed class MainForm : Form
         _teamB.SelectedIndex = 1;
 
         _difficulty.Items.Clear();
-        _difficulty.Items.AddRange(Enum.GetNames<DifficultyLevel>());
-        _difficulty.SelectedItem = nameof(DifficultyLevel.Medium);
+        // The player-facing difficulty choices are Easy, Hard, and Expert only.
+        // Medium remains an internal powerplay adjustment, not a selectable mode.
+        _difficulty.Items.AddRange([nameof(DifficultyLevel.Easy), nameof(DifficultyLevel.Hard), nameof(DifficultyLevel.Expert)]);
+        _difficulty.SelectedItem = nameof(DifficultyLevel.Hard);
         _overs.Minimum = 1;
         _overs.Maximum = 90;
         _overs.Value = 20;
@@ -201,7 +203,7 @@ public sealed class MainForm : Form
             TeamA = first,
             TeamB = second,
             Difficulty = Enum.Parse<DifficultyLevel>(
-                _difficulty.SelectedItem?.ToString() ?? nameof(DifficultyLevel.Medium)),
+                _difficulty.SelectedItem?.ToString() ?? nameof(DifficultyLevel.Hard)),
             OversPerInnings = (int)_overs.Value,
             QuestionTimeSeconds = 30,
             BattingPowerplayOvers = (int)_battingPowerplayOvers.Value,
