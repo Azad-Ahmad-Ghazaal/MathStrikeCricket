@@ -10,7 +10,7 @@ public sealed class AcademicQuestionBankTests
     {
         var bank = new AcademicQuestionBank(new Random(42));
         var questions = Enumerable.Range(0, bank.TotalQuestions)
-            .Select(_ => bank.GetNextQuestion()!)
+            .Select(_ => bank.GetNextQuestion(DifficultyLevel.Hard)!)
             .ToList();
 
         Assert.Equal(200, questions.Count);
@@ -24,7 +24,7 @@ public sealed class AcademicQuestionBankTests
     {
         var bank = new AcademicQuestionBank(new Random(7));
         var questions = Enumerable.Range(0, 200)
-            .Select(_ => bank.GetNextQuestion()!)
+            .Select(_ => bank.GetNextQuestion(DifficultyLevel.Hard)!)
             .ToList();
 
         Assert.Equal(50, questions.Count(q => q.Subject == MathSubject.Mathematics));
@@ -40,7 +40,7 @@ public sealed class AcademicQuestionBankTests
     {
         var bank = new AcademicQuestionBank(new Random(21));
         var questions = Enumerable.Range(0, 200)
-            .Select(_ => bank.GetNextQuestion()!)
+            .Select(_ => bank.GetNextQuestion(DifficultyLevel.Hard)!)
             .ToList();
 
         Assert.Equal(50, questions.Count(q => q.ShotType == QuestionShotType.Single));
@@ -54,13 +54,13 @@ public sealed class AcademicQuestionBankTests
     {
         var bank = new AcademicQuestionBank(new Random(12));
         var firstCycle = Enumerable.Range(0, 200)
-            .Select(_ => bank.GetNextQuestion()!.Id)
+            .Select(_ => bank.GetNextQuestion(DifficultyLevel.Hard)!.Id)
             .ToHashSet();
 
         Assert.Equal(200, firstCycle.Count);
         Assert.Equal(0, bank.RemainingQuestions);
 
-        MathQuestion? next = bank.GetNextQuestion();
+        MathQuestion? next = bank.GetNextQuestion(DifficultyLevel.Hard);
 
         Assert.NotNull(next);
         Assert.Equal(199, bank.RemainingQuestions);
