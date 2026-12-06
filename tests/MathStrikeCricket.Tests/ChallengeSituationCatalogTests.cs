@@ -1,3 +1,4 @@
+using Xunit;
 using MathStrikeCricket.Services;
 
 namespace MathStrikeCricket.Tests;
