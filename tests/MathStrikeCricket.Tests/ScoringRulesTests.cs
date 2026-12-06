@@ -280,4 +280,96 @@ public sealed class ScoringRulesTests
         Assert.Equal("1.0", scorecard.Bowlers[0].OversText);
     }
 
+    [Fact]
+    public void MixedDeliveries_KeepBattingBowlingAndTeamTotalsInSync()
+    {
+        var match = new MatchEngine(4);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            Enumerable.Range(1, 4).Select(index => NewPlayer($"Bowler {index}")).ToArray(),
+            4);
+
+        match.AddRuns(1);
+        scorecard.RecordRuns(1);
+
+        match.AddNoBall(2);
+        scorecard.RecordNoBall(2);
+
+        match.AddWide(2);
+        scorecard.RecordWide(2);
+
+        match.AddWicket();
+        scorecard.RecordWicket("caught");
+
+        match.AddDotBall();
+        scorecard.RecordDotBall();
+
+        Assert.Equal(6, match.Runs);
+        Assert.Equal(1, match.Wickets);
+        Assert.Equal(3, match.LegalBalls);
+        Assert.Equal(1, match.NoBalls);
+        Assert.Equal(2, match.Wides);
+        Assert.Equal(3, scorecard.TotalBatRuns);
+        Assert.Equal(3, scorecard.TotalExtras);
+        Assert.Equal(6, scorecard.TotalRuns);
+        Assert.Equal(1, scorecard.WicketsLost);
+        Assert.Equal(3, scorecard.LegalBallsBowled);
+        Assert.True(scorecard.Matches(match));
+    }
+
+    [Fact]
+    public void AllOut_UsesTenBatters_AndFurtherScorecardDeliveriesAreIgnored()
+    {
+        var match = new MatchEngine(20);
+        var scorecard = new InningsScorecard(
+            CreateBattingOrder(),
+            Enumerable.Range(1, 4).Select(index => NewPlayer($"Bowler {index}")).ToArray(),
+            20);
+
+        for (int wicket = 0; wicket < 10; wicket++)
+        {
+            match.AddWicket();
+            scorecard.RecordWicket();
+        }
+
+        var runsAfterAllOut = scorecard.TotalRuns;
+        var ballsAfterAllOut = scorecard.LegalBallsBowled;
+        var wicketsAfterAllOut = scorecard.WicketsLost;
+
+        match.AddRuns(4);
+        match.AddWicket();
+        scorecard.RecordRuns(4);
+        scorecard.RecordWicket();
+
+        Assert.True(match.IsComplete);
+        Assert.Equal(10, scorecard.Batters.Count);
+        Assert.Equal(10, wicketsAfterAllOut);
+        Assert.Equal(runsAfterAllOut, scorecard.TotalRuns);
+        Assert.Equal(ballsAfterAllOut, scorecard.LegalBallsBowled);
+        Assert.Equal(wicketsAfterAllOut, scorecard.WicketsLost);
+        Assert.Null(scorecard.Striker);
+        Assert.Null(scorecard.NonStriker);
+        Assert.True(scorecard.Matches(match));
+    }
+
+    [Fact]
+    public void BattingOrder_BringsPlayersInSequenceAfterEachWicket()
+    {
+        var battingOrder = CreateBattingOrder();
+        var scorecard = new InningsScorecard(
+            battingOrder,
+            new[] { NewPlayer("Bowler 1") },
+            1);
+
+        for (int wicket = 0; wicket < 3; wicket++)
+            scorecard.RecordWicket();
+
+        Assert.Equal("Batter 1", scorecard.Batters[0].Player.Name);
+        Assert.Equal("Batter 2", scorecard.Batters[1].Player.Name);
+        Assert.Equal("Batter 3", scorecard.Batters[2].Player.Name);
+        Assert.Equal("Batter 4", scorecard.Batters[3].Player.Name);
+        Assert.Equal("Batter 4", scorecard.Striker?.Player.Name);
+        Assert.Equal(3, scorecard.WicketsLost);
+    }
+
 }
