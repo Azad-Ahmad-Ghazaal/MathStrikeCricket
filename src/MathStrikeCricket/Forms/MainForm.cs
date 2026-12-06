@@ -715,26 +715,15 @@ public sealed class MainForm : Form
     {
         if (_firstInningsTeam is null || _chasingTeam is null || _match is null) return;
 
-        string result;
-        string winnerLine;
-
-        if (_match.Runs >= _match.Target)
-        {
-            int wicketsRemaining = Math.Max(0, 10 - _match.Wickets);
-            result = $"{_chasingTeam.Name} won by {wicketsRemaining} wicket(s)!";
-            winnerLine = _chasingTeam.Name;
-        }
-        else if (_match.Runs == _firstInningsRuns)
-        {
-            result = "The match is tied!";
-            winnerLine = "TIE";
-        }
-        else
-        {
-            int runMargin = _firstInningsRuns - _match.Runs;
-            result = $"{_firstInningsTeam.Name} won by {runMargin} run(s)!";
-            winnerLine = _firstInningsTeam.Name;
-        }
+        MatchResult matchResult = MatchResultCalculator.Calculate(
+            _firstInningsTeam.Name,
+            _chasingTeam.Name,
+            _firstInningsRuns,
+            _match.Runs,
+            _match.Wickets,
+            _match.Target);
+        string result = matchResult.Summary;
+        string winnerLine = matchResult.WinnerLine;
 
         // Completing both innings marks this campaign level as completed, regardless of result.
         IReadOnlyList<MatchLevelDefinition> campaignLevels = MatchLevelCatalog.GetLevels()
