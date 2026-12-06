@@ -30,6 +30,7 @@ public sealed class MainForm : Form
     private bool _isSecondInnings;
     private bool _isChallengeMode;
     private ChallengeSituation? _challengeSituation;
+    private bool _isBowlingChallenge;
 
     private int _correctAnswer;
     private int _secondsLeft;
@@ -181,7 +182,9 @@ public sealed class MainForm : Form
         var panel = CreateCard();
         panel.Controls.Add(Heading($"LEVEL {_selectedLevel.LevelNumber:00}", 20, 24));
         panel.Controls.Add(Heading($"{_selectedLevel.Year} • {_selectedLevel.MatchTitle}\r\n{_selectedLevel.TeamA} vs {_selectedLevel.TeamB}", 72, 15));
+        _isBowlingChallenge = _challengeSituation.Perspective == ChallengePerspective.Bowling;
         panel.Controls.Add(Heading(
+            $"{(_isBowlingChallenge ? "BOWLING CHALLENGE" : "BATTING CHALLENGE")}  •  " +
             $"START: {_challengeSituation.CurrentRuns}/{_challengeSituation.WicketsLost}  •  " +
             $"TARGET: {_challengeSituation.Target}  •  NEED: {_challengeSituation.RunsRequired} FROM " +
             $"{_challengeSituation.BallsRemaining} BALLS  •  WICKETS LEFT: {_challengeSituation.WicketsRemaining}",
@@ -351,7 +354,7 @@ public sealed class MainForm : Form
         _content.Controls.Clear();
         var panel = CreateCard();
         panel.Controls.Add(Heading(
-            $"{(_isChallengeMode ? "MATCH SITUATION CHALLENGE" : _isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {batting.Name}",
+            $"{(_isChallengeMode ? (_isBowlingChallenge ? "BOWLING CHALLENGE" : "BATTING CHALLENGE") : _isSecondInnings ? "SECOND INNINGS" : "FIRST INNINGS")}  •  {(_isBowlingChallenge ? bowling.Name + " bowling" : batting.Name + " batting")}",
             12, 19));
 
         // Let the user abandon the current level and return to the campaign map.
@@ -514,6 +517,8 @@ public sealed class MainForm : Form
         UpdateTimerLabel();
         _timer.Start();
         _status.Text = $"{_currentPhaseDescription} • Solve before the timer ends.";
+        _shot.Visible = !_isBowlingChallenge;
+        _playShot.Visible = !_isBowlingChallenge;
         _noBall.Enabled = _deliveryRules.NoBallsRemaining > 0;
         _wide.Enabled = true;
         _answer.Focus();
@@ -545,6 +550,27 @@ public sealed class MainForm : Form
 
         _noBall.Enabled = false;
         _wide.Enabled = false;
+        if (_isBowlingChallenge)
+        {
+            // Correct bowling calculations take a wicket; mistakes let the batter score.
+            _deliveryRules.ConsumeFreeHit();
+            if (entered == _correctAnswer)
+            {
+                _match.AddWicket();
+                _scorecard?.RecordWicket("bowled by challenge");
+                _status.Text = "Correct bowling plan! WICKET!";
+            }
+            else
+            {
+                _match.AddRuns(2);
+                _scorecard?.RecordRuns(2);
+                _status.Text = $"Incorrect. Answer: {_correctAnswer}. Batter scores 2 runs.";
+            }
+            UpdateScore();
+            NextQuestion();
+            return;
+        }
+
         if (entered == _correctAnswer)
         {
             _status.Text = "Correct! Choose your shot.";
@@ -614,9 +640,18 @@ public sealed class MainForm : Form
 
         _timer.Stop();
         _deliveryRules.ConsumeFreeHit();
-        _match.AddDotBall();
-        _scorecard?.RecordDotBall();
-        _status.Text = "Time is up! Dot ball.";
+        if (_isBowlingChallenge)
+        {
+            _match.AddRuns(1);
+            _scorecard?.RecordRuns(1);
+            _status.Text = "Time is up! Batter gets 1 run.";
+        }
+        else
+        {
+            _match.AddDotBall();
+            _scorecard?.RecordDotBall();
+            _status.Text = "Time is up! Dot ball.";
+        }
         UpdateScore();
         NextQuestion();
     }
