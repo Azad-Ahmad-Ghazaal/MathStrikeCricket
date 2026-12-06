@@ -10,8 +10,10 @@ namespace MathStrikeCricket.Forms;
 /// </summary>
 public sealed partial class MainForm : Form
 {
-    private readonly IReadOnlyList<Team> _teams = TeamCatalog.GetTeams();
-    private readonly AcademicQuestionBank _questions = new();
+    // Runtime services are initialized only after the design-time guard.
+    // The WinForms Designer must be able to construct this form without loading game data.
+    private IReadOnlyList<Team> _teams = Array.Empty<Team>();
+    private AcademicQuestionBank _questions = null!;
     private MatchEngine? _match;
     private MatchConfiguration _configuration = new();
 
@@ -54,8 +56,13 @@ public sealed partial class MainForm : Form
         InitializeComponent();
 
         // Do not start gameplay or replace the design-time preview while Visual Studio is designing the form.
-        if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
+        if (LicenseManager.UsageMode == LicenseUsageMode.Designtime || DesignMode)
             return;
+
+        // Load game data only at runtime. These calls can access files/resources and
+        // must not run while Visual Studio is constructing the form for its Designer.
+        _teams = TeamCatalog.GetTeams();
+        _questions = new AcademicQuestionBank();
 
         // A single timer is reused for every question and both innings.
         _timer.Interval = 1000;
